@@ -160,10 +160,10 @@ class HomeScreen extends StatelessWidget {
  const HomeScreen({super.key,required this.onNavigate});
  final ValueChanged<int> onNavigate;
  @override Widget build(BuildContext context) {
-  final w=MediaQuery.sizeOf(context).width;final cols=w>1050?4:w>650?3:2;
+  final w=MediaQuery.sizeOf(context).width;final cols=w>1050?4:w>650?3:2;final reducedMotion=MediaQuery.of(context).disableAnimations;
   return SingleChildScrollView(padding:const EdgeInsets.fromLTRB(17,12,17,28),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
    Row(children:[const Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text('Boshqaruv markazi',style:TextStyle(fontSize:24,fontWeight:FontWeight.w900,letterSpacing:-.7)),SizedBox(height:5),Text('Bugungi ishlaringizni bitta markazdan boshqaring.',style:TextStyle(color:C.muted,fontSize:11))])),GlassButton(icon:Icons.add_rounded,onTap:()=>toast(context,'Vidjetlarni moslashtirish moduli keyingi bosqichda.'))]),
-   const SizedBox(height:19),const CoreHero().animate().fadeIn(duration:600.ms).slideY(begin:.08,end:0),
+   const SizedBox(height:19),reducedMotion?const CoreHero():const CoreHero().animate().fadeIn(duration:600.ms).slideY(begin:.08,end:0),
    const SizedBox(height:21),const SectionHeading('Tezkor ishga tushirish','QUICK ACTIONS'),const SizedBox(height:11),
    GridView.count(shrinkWrap:true,physics:const NeverScrollableScrollPhysics(),crossAxisCount:cols,crossAxisSpacing:9,mainAxisSpacing:9,childAspectRatio:w<390?1.25:1.48,children: [
     QuickCard(icon:Icons.chat_bubble_outline_rounded,title:'Yangi chat',desc:'AI suhbat',color:C.violet,onTap:()=>onNavigate(1)),
@@ -305,22 +305,26 @@ class SectionHeading extends StatelessWidget{const SectionHeading(this.title,thi
 class QuickCard extends StatelessWidget{
  const QuickCard({super.key,required this.icon,required this.title,required this.desc,required this.color,required this.onTap});
  final IconData icon;final String title,desc;final Color color;final VoidCallback onTap;
- @override Widget build(BuildContext context)=>MotionPressable(
-  onTap:onTap,
-  scale:.975,
-  child:Container(
-   padding:const EdgeInsets.all(12),
-   decoration:BoxDecoration(color:C.surface,borderRadius:BorderRadius.circular(17),border:Border.all(color:C.border)),
-   child:Column(crossAxisAlignment:CrossAxisAlignment.start,mainAxisAlignment:MainAxisAlignment.spaceBetween,children:[
-    Container(width:33,height:33,decoration:BoxDecoration(color:color.withValues(alpha:.13),borderRadius:BorderRadius.circular(10)),child:Icon(icon,size:17,color:color)),
-    Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-     Text(title,style:const TextStyle(fontWeight:FontWeight.w800,fontSize:11)),
-     const SizedBox(height:3),
-     Text(desc,style:const TextStyle(color:C.muted,fontSize:8)),
+ @override Widget build(BuildContext context){
+  final card=MotionPressable(
+   onTap:onTap,
+   scale:.975,
+   child:Container(
+    padding:const EdgeInsets.all(12),
+    decoration:BoxDecoration(color:C.surface,borderRadius:BorderRadius.circular(17),border:Border.all(color:C.border)),
+    child:Column(crossAxisAlignment:CrossAxisAlignment.start,mainAxisAlignment:MainAxisAlignment.spaceBetween,children:[
+     Container(width:33,height:33,decoration:BoxDecoration(color:color.withValues(alpha:.13),borderRadius:BorderRadius.circular(10)),child:Icon(icon,size:17,color:color)),
+     Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+      Text(title,style:const TextStyle(fontWeight:FontWeight.w800,fontSize:11)),
+      const SizedBox(height:3),
+      Text(desc,style:const TextStyle(color:C.muted,fontSize:8)),
+     ]),
     ]),
-   ]),
-  ),
- ).animate().fadeIn(duration:KyronMotion.entrance).slideY(begin:.035,end:0,curve:KyronMotion.enterCurve);
+   ),
+  );
+  if(MediaQuery.of(context).disableAnimations) return card;
+  return card.animate().fadeIn(duration:KyronMotion.entrance).slideY(begin:.035,end:0,curve:KyronMotion.enterCurve);
+ }
 }
 class MetricCard extends StatelessWidget{const MetricCard({super.key,required this.icon,required this.label,required this.value,required this.hint,this.warning=false});final IconData icon;final String label,value,hint;final bool warning;@override Widget build(BuildContext context)=>Container(padding:const EdgeInsets.all(12),decoration:BoxDecoration(color:C.surface,borderRadius:BorderRadius.circular(16),border:Border.all(color:C.border)),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Icon(icon,size:17,color:warning?C.amber:const Color(0xFFBD83F5)),const SizedBox(height:9),Text(label,style:const TextStyle(color:C.muted,fontSize:9)),const SizedBox(height:3),Text(value,style:TextStyle(fontSize:13,fontWeight:FontWeight.w800,color:warning?C.amber:C.white)),const SizedBox(height:3),Text(hint,style:const TextStyle(color:C.muted,fontSize:8))]));}
 class WorkspaceBanner extends StatelessWidget{
