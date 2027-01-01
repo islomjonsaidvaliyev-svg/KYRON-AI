@@ -172,7 +172,7 @@ class _VoiceStudioScreenState extends State<VoiceStudioScreen> {
     for (final prefix in addPrefixes) {
       if (command.startsWith(prefix)) {
         final title = phrase.substring(prefix.length).trim().replaceFirst(
-              RegExp(r'^[,.:;\\- ]+'),
+              RegExp(r'^[,.:;\- ]+'),
               '',
             );
         if (title.isNotEmpty) {
