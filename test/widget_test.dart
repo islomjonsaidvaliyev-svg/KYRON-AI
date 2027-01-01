@@ -14,6 +14,17 @@ void main() {
     expect(find.text('AI PROVIDER NOT CONNECTED'), findsOneWidget);
   });
 
+  testWidgets('dashboard quick action opens the chat section', (tester) async {
+    await tester.pumpWidget(const KyronApp());
+    await tester.pump(const Duration(milliseconds: 650));
+
+    await tester.tap(find.text('Yangi chat'));
+    await tester.pump(const Duration(milliseconds: 450));
+
+    expect(find.text('Chief Agent'), findsOneWidget);
+    expect(find.text('Nimani birgalikda bajaramiz?'), findsOneWidget);
+  });
+
   testWidgets('chat accepts a message without fabricating an AI response', (tester) async {
     await tester.pumpWidget(const TestChatHost());
     await tester.pump();
