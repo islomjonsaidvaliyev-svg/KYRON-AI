@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kyron_ai/features/chat/chat_screen.dart';
 import 'package:kyron_ai/main.dart';
@@ -14,8 +15,6 @@ void main() {
   });
 
   testWidgets('chat accepts a message without fabricating an AI response', (tester) async {
-    await tester.view.setPhysicalSize(const Size(390, 844));
-    await tester.view.setDevicePixelRatio(1);
     await tester.pumpWidget(const TestChatHost());
     await tester.pump();
 
@@ -27,8 +26,6 @@ void main() {
     expect(find.text('Salom KYRON'), findsOneWidget);
     expect(find.textContaining('soxta AI javobini'), findsOneWidget);
 
-    await tester.view.resetPhysicalSize();
-    await tester.view.resetDevicePixelRatio();
   });
 }
 
