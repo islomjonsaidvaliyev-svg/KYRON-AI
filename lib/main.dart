@@ -1,4 +1,3 @@
-import 'dart:math' as math;
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -6,6 +5,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'core/theme/kyron_colors.dart';
 import 'core/motion/kyron_motion.dart';
 import 'features/chat/chat_screen.dart';
+import 'features/home/kyron_core_orb.dart';
 
 void main() { WidgetsFlutterBinding.ensureInitialized(); runApp(const KyronApp()); }
 
@@ -181,73 +181,55 @@ class HomeScreen extends StatelessWidget {
   ]));
  }
 }
-class CoreHero extends StatefulWidget { const CoreHero({super.key}); @override State<CoreHero> createState()=>_CoreHeroState(); }
-class _CoreHeroState extends State<CoreHero> with SingleTickerProviderStateMixin {
- late final AnimationController ctl=AnimationController(vsync:this,duration:const Duration(seconds:8))..repeat();
- @override void dispose(){ctl.dispose();super.dispose();}
- @override Widget build(BuildContext context)=>Container(width:double.infinity,padding:const EdgeInsets.fromLTRB(17,18,17,16),decoration:BoxDecoration(borderRadius:BorderRadius.circular(26),gradient:const LinearGradient(begin:Alignment.topLeft,end:Alignment.bottomRight,colors:[Color(0xFF21142D),Color(0xFF100E14),Color(0xFF17121D)]),border:Border.all(color:const Color(0xFF49345A)),boxShadow:[BoxShadow(color:C.violet.withValues(alpha: .12),blurRadius:34)]),child:Column(children:[
-  const Row(children:[LiveDot(),SizedBox(width:7),Text('KYRON NEURAL CORE',style:TextStyle(fontSize:8,letterSpacing:2,fontWeight:FontWeight.w800,color:Color(0xFFD5B5EF))),Spacer(),TinyTag('CLOUD MODE')]),
-  const SizedBox(height:9),SizedBox(height:148,child:RepaintBoundary(child:TickerMode(enabled:!MediaQuery.of(context).disableAnimations,child:AnimatedBuilder(animation:ctl,builder:(context,_)=>CustomPaint(size:Size.infinite,painter:OrbPainter(ctl.value)))))),
-  const Text('Intelligence, orchestrated.',style:TextStyle(fontSize:18,fontWeight:FontWeight.w900,letterSpacing:-.4)),
-  const SizedBox(height:5),const Text('Barcha agentlar uchun yagona boshqaruv markazi.',textAlign:TextAlign.center,style:TextStyle(color:C.muted,fontSize:10)),
-  const SizedBox(height:13),const TinyTag('AI PROVIDER NOT CONNECTED'),const SizedBox(height:13),
-  SizedBox(width:double.infinity,child:FilledButton.icon(onPressed:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const ApiStandalonePage())),icon:const Icon(Icons.link_rounded,size:17),label:const Text('AI provayderini ulash'),style:FilledButton.styleFrom(backgroundColor:C.violet,foregroundColor:Colors.white,padding:const EdgeInsets.symmetric(vertical:13),shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(13))))),
- ]));
-}
-class OrbPainter extends CustomPainter {
-  OrbPainter(this.t);
-  final double t;
+class CoreHero extends StatelessWidget {
+ const CoreHero({super.key});
 
-  @override
-  void paint(Canvas canvas, Size size) {
-    final center = Offset(size.width / 2, size.height / 2);
-    final pulse = .94 + .06 * math.sin(t * math.pi * 2);
-    final glowPaint = Paint()
-      ..shader = RadialGradient(
-        colors: [C.violet.withValues(alpha: .3), C.deep.withValues(alpha: .12), Colors.transparent],
-      ).createShader(Rect.fromCircle(center: center, radius: 76 * pulse));
-    canvas.drawCircle(center, 76 * pulse, glowPaint);
-
-    for (var i = 0; i < 3; i++) {
-      canvas.save();
-      canvas.translate(center.dx, center.dy);
-      canvas.rotate(t * math.pi * 2 * (i.isEven ? 1 : -.7) + i);
-      final orbitPaint = Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1
-        ..color = C.violet.withValues(alpha: .28 + i * .08);
-      canvas.drawOval(
-        Rect.fromCenter(center: Offset.zero, width: 120 + i * 20, height: 36 + i * 15),
-        orbitPaint,
-      );
-      canvas.restore();
-    }
-
-    final corePaint = Paint()
-      ..shader = const RadialGradient(
-        colors: [Color(0xFFE3C5FF), Color(0xFFB45CFF), Color(0xFF6416A0), Color(0xFF180E22)],
-        stops: [0, .25, .67, 1],
-      ).createShader(Rect.fromCircle(center: center, radius: 42));
-    canvas.drawCircle(center, 40 * pulse, corePaint);
-
-    final outlinePaint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.2
-      ..color = const Color(0x99D8A8FF);
-    canvas.drawCircle(center, 43 * pulse, outlinePaint);
-
-    for (var i = 0; i < 12; i++) {
-      final angle = t * math.pi * 2 + i * math.pi / 6;
-      final particle = Offset(
-        center.dx + 68 * math.cos(angle),
-        center.dy + 35 * math.sin(angle),
-      );
-      canvas.drawCircle(particle, 1.5, Paint()..color = const Color(0xFFDDBBFF));
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant OrbPainter oldDelegate) => oldDelegate.t != t;
+ @override
+ Widget build(BuildContext context) => Container(
+  width:double.infinity,
+  padding:const EdgeInsets.fromLTRB(17,18,17,16),
+  decoration:BoxDecoration(
+   borderRadius:BorderRadius.circular(26),
+   gradient:const LinearGradient(
+    begin:Alignment.topLeft,
+    end:Alignment.bottomRight,
+    colors:[Color(0xFF21142D),Color(0xFF100E14),Color(0xFF17121D)],
+   ),
+   border:Border.all(color:const Color(0xFF49345A)),
+   boxShadow:[BoxShadow(color:C.violet.withValues(alpha:.12),blurRadius:34)],
+  ),
+  child:Column(children:[
+   const Row(children:[
+    LiveDot(),
+    SizedBox(width:7),
+    Text('KYRON NEURAL CORE',style:TextStyle(fontSize:8,letterSpacing:2,fontWeight:FontWeight.w800,color:Color(0xFFD5B5EF))),
+    Spacer(),
+    TinyTag('CLOUD MODE'),
+   ]),
+   const SizedBox(height:9),
+   const SizedBox(height:148,child:Center(child:KyronCoreOrb(mode:CoreOrbMode.idle))),
+   const Text('Intelligence, orchestrated.',style:TextStyle(fontSize:18,fontWeight:FontWeight.w900,letterSpacing:-.4)),
+   const SizedBox(height:5),
+   const Text('Barcha agentlar uchun yagona boshqaruv markazi.',textAlign:TextAlign.center,style:TextStyle(color:C.muted,fontSize:10)),
+   const SizedBox(height:13),
+   const TinyTag('AI PROVIDER NOT CONNECTED'),
+   const SizedBox(height:13),
+   SizedBox(
+    width:double.infinity,
+    child:FilledButton.icon(
+     onPressed:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const ApiStandalonePage())),
+     icon:const Icon(Icons.link_rounded,size:17),
+     label:const Text('AI provayderini ulash'),
+     style:FilledButton.styleFrom(
+      backgroundColor:C.violet,
+      foregroundColor:Colors.white,
+      padding:const EdgeInsets.symmetric(vertical:13),
+      shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(13)),
+     ),
+    ),
+   ),
+  ]),
+ );
 }
 
 class ApiStandalonePage extends StatelessWidget { const ApiStandalonePage({super.key});@override Widget build(BuildContext context)=>Scaffold(backgroundColor:C.bg,appBar:AppBar(title:const Text('API Manager'),backgroundColor:C.bg),body:const ApiScreen()); }
