@@ -16,6 +16,7 @@ class LiveMonitorScreen extends StatefulWidget {
 class _LiveMonitorScreenState extends State<LiveMonitorScreen> {
   Uint8List? _frame;
   bool _busy = false;
+  bool _overlayEnabled = false;
   String? _message;
   Timer? _frameTimer;
 
@@ -73,6 +74,27 @@ class _LiveMonitorScreenState extends State<LiveMonitorScreen> {
     }
   }
 
+  Future<void> _toggleOverlay() async {
+    if (_overlayEnabled) {
+      await LiveCaptureBridge.stopIslandOverlay();
+      if (mounted) setState(() => _overlayEnabled = false);
+      return;
+    }
+    final allowed = await LiveCaptureBridge.hasOverlayPermission();
+    if (!allowed) {
+      await LiveCaptureBridge.requestOverlayPermission();
+      if (mounted) setState(() => _message = 'Android sozlamalarida KYRON uchun “Boshqa ilovalar ustida ko‘rsatish” ruxsatini yoqing, so‘ng qayta bosing.');
+      return;
+    }
+    final started = await LiveCaptureBridge.startIslandOverlay();
+    if (mounted) {
+      setState(() {
+        _overlayEnabled = started;
+        _message = started ? 'Live Island boshqa ilovalar ustida yoqildi.' : 'Overlay ishga tushmadi.';
+      });
+    }
+  }
+
   Future<void> _refreshFrame() async {
     final frame = await LiveCaptureBridge.latestFrame();
     if (mounted && frame != null) setState(() => _frame = frame);
@@ -119,6 +141,12 @@ class _LiveMonitorScreenState extends State<LiveMonitorScreen> {
                 IconButton.filledTonal(onPressed: _refreshFrame, icon: const Icon(Icons.refresh_rounded), tooltip: 'Oxirgi kadrni olish'),
               ],
             ]),
+            const SizedBox(height: 8),
+            OutlinedButton.icon(
+              onPressed: _toggleOverlay,
+              icon: Icon(_overlayEnabled ? Icons.visibility_off_rounded : Icons.open_in_new_rounded),
+              label: Text(_overlayEnabled ? 'Floating Island’ni o‘chirish' : 'Boshqa ilovalar ustida ko‘rsatish'),
+            ),
             if (_message != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text(_message!, style: const TextStyle(color: C.amber, fontSize: 10))),
             const SizedBox(height: 14),
             _requirement(Icons.verified_user_outlined, 'Android ruxsati', 'Har bir yangi ekran sessiyasi uchun Android tasdiqlash oynasi chiqadi.'),
