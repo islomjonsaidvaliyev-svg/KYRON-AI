@@ -69,11 +69,16 @@ void main() {
     expect(find.text('25:00'), findsOneWidget);
   });
 
-  testWidgets('Live Monitor shows the permission-first inactive screen state', (tester) async {
+  testWidgets('Live Monitor keeps OCR unavailable until screen capture is active', (tester) async {
     await tester.pumpWidget(const MaterialApp(home: LiveMonitorScreen()));
 
     expect(find.text('SCREEN SESSION OFF'), findsOneWidget);
     expect(find.text('Ekranni ulash'), findsOneWidget);
+    expect(find.text('Ekrandagi matnni tanish (offline)'), findsOneWidget);
+    final ocrButton = tester.widget<OutlinedButton>(
+      find.widgetWithText(OutlinedButton, 'Ekrandagi matnni tanish (offline)'),
+    );
+    expect(ocrButton.onPressed, isNull);
   });
 
   testWidgets('dashboard quick action opens the chat section', (tester) async {
