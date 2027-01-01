@@ -36,9 +36,20 @@ class _KyronLiveIslandState extends State<KyronLiveIsland>
   void initState() {
     super.initState();
     LiveCaptureBridge.refreshStatus();
-    _statusTimer = Timer.periodic(const Duration(seconds: 2), (_) {
+    _statusTimer = Timer.periodic(const Duration(seconds: 5), (_) {
       LiveCaptureBridge.refreshStatus();
     });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.of(context).disableAnimations) {
+      _pulse.stop();
+      _pulse.value = .35;
+    } else if (!_pulse.isAnimating) {
+      _pulse.repeat(reverse: true);
+    }
   }
 
   @override
@@ -258,16 +269,21 @@ class _LiveStatusDot extends StatelessWidget {
   final bool active;
 
   @override
-  Widget build(BuildContext context) => Container(
+  Widget build(BuildContext context) {
+    final dot = Container(
         width: 7,
         height: 7,
         decoration: BoxDecoration(
           color: active ? const Color(0xFF68D6A4) : C.muted,
           shape: BoxShape.circle,
         ),
-      ).animate(
-        onPlay: (controller) => controller.repeat(reverse: true),
-      ).fade(begin: .45, end: 1, duration: 900.ms);
+      );
+    return MediaQuery.of(context).disableAnimations
+        ? dot
+        : dot.animate(
+            onPlay: (controller) => controller.repeat(reverse: true),
+          ).fade(begin: .45, end: 1, duration: 900.ms);
+  }
 }
 
 class _IslandAction extends StatelessWidget {
