@@ -47,3 +47,16 @@ The code and widget tests have been committed, but GitHub Actions results are no
 
 ## Truthful current status
 KYRON has a Flutter UI shell, animated core, local chat history, optional first-run onboarding, offline tasks/notes/calculator, and a Voice Studio that calls the device speech and TTS engines. Offline speech depends on the device having the relevant offline language pack. The app does not yet have an offline generative AI model, real cloud AI provider connections, scheduled notification delivery, arbitrary Android app launching or a signed APK. Local preferences are not secure secret storage.
+
+## Stage 6 — Live interaction shell
+- [x] In-app floating Live Island available across KYRON sections
+- [x] Animated expand/collapse and quick links to Voice, Chat and Live Monitor
+- [x] Live Monitor screen with explicit inactive screen-session state
+- [x] Tests for Live Island expansion and honest screen-capture status
+- [ ] Android system-wide overlay permission and foreground service
+- [ ] User-consented MediaProjection screen capture
+- [ ] Live screen understanding, on-device redaction and user-controlled stop
+- [ ] Native Android integration and real-device validation
+
+## Live interaction limitations
+The current capsule is only inside KYRON; it does not overlay other apps. Live Monitor is a status/design screen and does not capture the screen. No screen data is recorded or sent. OpenAI Skydive is a ChatGPT desktop feature, not an Android SDK, so the app must implement its own Android-compatible feature rather than embedding Skydive.
