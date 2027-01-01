@@ -26,7 +26,7 @@ jobs:
       - name: Generate Android platform scaffold
         run: flutter create --platforms=android --org com.kyronai --project-name kyron_ai .
 
-      - name: Install KYRON native Android capture module
+      - name: Install KYRON native Android modules
         run: |
           python3 - <<'PY'
           from pathlib import Path
@@ -35,8 +35,8 @@ jobs:
           root = Path("android/app/src/main")
           kotlin_dir = root / "kotlin/com/kyronai/kyron_ai"
           kotlin_dir.mkdir(parents=True, exist_ok=True)
-          shutil.copyfile("native/android/MainActivity.kt", kotlin_dir / "MainActivity.kt")
-          shutil.copyfile("native/android/ScreenCaptureService.kt", kotlin_dir / "ScreenCaptureService.kt")
+          for name in ("MainActivity.kt", "ScreenCaptureService.kt", "IslandOverlayService.kt"):
+              shutil.copyfile(Path("native/android") / name, kotlin_dir / name)
 
           manifest = root / "AndroidManifest.xml"
           content = manifest.read_text()
@@ -46,17 +46,23 @@ jobs:
               '    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />',
               '    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />',
               '    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />',
+              '    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />',
           ]
           for permission in permissions:
               if permission not in content:
                   content = content.replace("    <application", permission + "\n    <application", 1)
 
-          service = """        <service
+          capture = """        <service
               android:name="com.kyronai.kyron_ai.ScreenCaptureService"
               android:exported="false"
               android:foregroundServiceType="mediaProjection" />"""
+          overlay = """        <service
+              android:name="com.kyronai.kyron_ai.IslandOverlayService"
+              android:exported="false" />"""
           if "ScreenCaptureService" not in content:
-              content = content.replace("    </application>", service + "\n    </application>")
+              content = content.replace("    </application>", capture + "\n    </application>")
+          if "IslandOverlayService" not in content:
+              content = content.replace("    </application>", overlay + "\n    </application>")
           manifest.write_text(content)
           PY
 
