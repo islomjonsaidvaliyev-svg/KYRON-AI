@@ -27,3 +27,11 @@ The current chat stores a bounded history on-device through SharedPreferencesAsy
 
 ## Reliability
 Use typed errors, timeouts, bounded retries, cancellation and visible task status. Do not silently retry actions with external side effects.
+
+## Live Island and screen-assist boundary
+The current Live Island is an in-app floating capsule that remains visible across KYRON navigation screens. It provides shortcuts to Voice Studio, Chat and Live Monitor. It is not an Android system overlay and does not remain above other apps.
+
+Continuous screen assistance is not implemented yet. The repository has no committed Android native platform project. A future implementation must use Android's user-consented MediaProjection flow, a visible foreground service/notification, a persistent stop action, and strict session teardown. Screen frames must not be captured or transmitted before the user grants the system prompt. Do not add hidden capture, background persistence after stop, or automatic upload. The Skydive product itself is not an embeddable Android SDK; KYRON can only implement an independent Android-native equivalent subject to platform rules.
+
+## Motion and performance
+The Live Island uses a short animated expansion, a restrained pulse, and an explicit reduced-motion branch. Keep animation controllers scoped to visible widgets, dispose them, and profile frame pacing on representative Android devices before making performance claims.
