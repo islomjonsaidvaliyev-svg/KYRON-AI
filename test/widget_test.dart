@@ -38,7 +38,7 @@ void main() {
     await tester.pumpWidget(const KyronApp());
     await tester.pump(const Duration(milliseconds: 700));
 
-    expect(find.text('KYRON'), findsOneWidget);
+    expect(find.text('KYRON  /  AI WORKSPACE'), findsOneWidget);
     expect(find.text('Boshqaruv markazi'), findsWidgets);
     expect(find.text('KYRON NEURAL CORE'), findsOneWidget);
     expect(find.text('AI PROVIDER NOT CONNECTED'), findsOneWidget);
@@ -92,7 +92,7 @@ void main() {
   testWidgets('chat stores a message without fabricating an AI response', (tester) async {
     final store = _MemoryChatHistoryStore();
     await tester.pumpWidget(TestChatHost(store: store));
-    await tester.pump();
+    await tester.pumpAndSettle();
 
     expect(find.text('Nimani birgalikda bajaramiz?'), findsOneWidget);
     await tester.enterText(find.byType(TextField), 'Salom KYRON');
