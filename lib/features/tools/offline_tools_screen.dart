@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -48,8 +50,6 @@ class LocalTaskStore {
         tasks.map((task) => jsonEncode(task.toJson())).toList(),
       );
 }
-
-import 'dart:convert';
 
 class OfflineToolsScreen extends StatefulWidget {
   const OfflineToolsScreen({super.key});
