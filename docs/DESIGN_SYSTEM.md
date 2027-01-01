@@ -16,10 +16,11 @@ Original Obsidian Violet identity: near-black surfaces, restrained violet light,
 
 ## Motion
 - Page transitions: fade with small displacement.
-- Dashboard cards: restrained fade/scale entrance.
-- AI Core: custom-painted orbital rings, radial glow, pulsing center and orbit particles.
-- Controls: visible active state and practical tap targets.
-- Later accessibility pass must respect reduced-motion settings.
+- Dashboard cards: restrained fade/scale entrance with tactile press feedback.
+- AI Core: isolated custom-painted orbital rings, radial glow, pulsing center and particles; explicit Idle, Listening, Thinking and Responding visual modes.
+- Controls: reusable scale feedback, animated active state and practical tap targets.
+- Reduced-motion: respect the Android/Flutter system preference for transitions and continuous orbital motion.
+- State visuals must only be connected to real voice/task state; never imply a live connection that is not present.
 
 ## Responsive layout
 - Mobile: drawer navigation and four-item bottom navigation.
@@ -33,5 +34,8 @@ Original Obsidian Violet identity: near-black surfaces, restrained violet light,
 - Do not collect real API credentials until encrypted storage and provider adapters exist.
 
 ## Research consulted
-- flutter_animate 4.5.2: https://pub.dev/documentation/flutter_animate/latest/
-- Flutter package guidance: https://docs.flutter.dev/packages-and-plugins/using-packages
+- Flutter animation system: https://docs.flutter.dev/ui/animations
+- Flutter implicit animations: https://docs.flutter.dev/ui/animations/implicit-animations
+- Flutter staggered animations: https://docs.flutter.dev/ui/animations/staggered-animations
+- Flutter rendering performance: https://docs.flutter.dev/perf/rendering-performance
+- flutter_animate: https://pub.dev/documentation/flutter_animate/latest/
