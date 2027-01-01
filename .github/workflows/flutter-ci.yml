@@ -77,6 +77,10 @@ jobs:
           if gradle is None:
               raise SystemExit("Android app Gradle file was not generated")
           content = gradle.read_text()
+          if gradle.suffix == ".kts":
+              content = content.replace("minSdk = flutter.minSdkVersion", "minSdk = 23")
+          else:
+              content = content.replace("minSdkVersion flutter.minSdkVersion", "minSdkVersion 23")
           if "com.google.mlkit:text-recognition" not in content:
               dependency = '    implementation("com.google.mlkit:text-recognition:16.0.1")\n' if gradle.suffix == ".kts" else "    implementation 'com.google.mlkit:text-recognition:16.0.1'\n"
               if "dependencies {" not in content:
