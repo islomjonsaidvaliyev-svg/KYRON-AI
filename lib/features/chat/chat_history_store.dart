@@ -44,16 +44,21 @@ abstract interface class ChatHistoryStore {
 }
 
 class SharedPreferencesChatHistoryStore implements ChatHistoryStore {
-  SharedPreferencesChatHistoryStore({SharedPreferencesAsync? preferences})
-      : _preferences = preferences ?? SharedPreferencesAsync();
+  SharedPreferencesChatHistoryStore({SharedPreferences? preferences})
+      : _preferences = preferences;
+
 
   static const _storageKey = 'kyron.chat.history.v1';
   static const _maxMessages = 300;
-  final SharedPreferencesAsync _preferences;
+  final SharedPreferences? _preferences;
+
+  Future<SharedPreferences> _store() async =>
+      _preferences ?? await SharedPreferences.getInstance();
 
   @override
   Future<List<ChatMessageRecord>> load() async {
-    final encoded = await _preferences.getStringList(_storageKey);
+    final preferences = await _store();
+    final encoded = preferences.getStringList(_storageKey);
     if (encoded == null || encoded.isEmpty) return <ChatMessageRecord>[];
 
     final records = <ChatMessageRecord>[];
@@ -77,12 +82,16 @@ class SharedPreferencesChatHistoryStore implements ChatHistoryStore {
     final recent = messages.length > _maxMessages
         ? messages.sublist(messages.length - _maxMessages)
         : messages;
-    await _preferences.setStringList(
+    final preferences = await _store();
+    await preferences.setStringList(
       _storageKey,
       recent.map((message) => jsonEncode(message.toJson())).toList(),
     );
   }
 
   @override
-  Future<void> clear() => _preferences.remove(_storageKey);
+  Future<void> clear() async {
+    final preferences = await _store();
+    await preferences.remove(_storageKey);
+  }
 }
