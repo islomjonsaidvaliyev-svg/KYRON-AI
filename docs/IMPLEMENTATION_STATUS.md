@@ -1,18 +1,18 @@
 # KYRON AI implementation status
 
 ## Stage 1 — Repository foundation
-- [x] Public repository and initial project manifest
+- [x] Public repository and project manifest
 - [x] Architecture and security principles
-- [x] CI workflow definition and smoke-test starter
+- [x] GitHub Actions workflow definition and starter smoke test
 
 ## Stage 2 — Visual application shell
-- [x] Obsidian Violet design tokens (initial implementation)
-- [x] Responsive mobile drawer / desktop rail navigation
+- [x] Obsidian Violet visual tokens
+- [x] Responsive mobile drawer and wider-screen navigation rail
 - [x] All 34 product sections represented in navigation
-- [x] Animated custom AI Core orb
-- [x] Dashboard cards, system status and workspace overview
+- [x] Custom animated AI Core orb
+- [x] Dashboard overview and quick-action cards
 - [x] Chat composer shell with honest no-provider state
-- [x] API onboarding interface with explicit prototype warning
+- [x] API onboarding prototype with credential safety warning
 - [x] Flutter Animate integration
 - [ ] Run formatter, analyzer and widget tests on a Flutter runner
 - [ ] Accessibility and reduced-motion pass
@@ -24,8 +24,8 @@
 - [ ] SQLite persistence and user-approved memory
 - [ ] Workflow engine with approval gates
 - [ ] File, browser, Telegram and Android integrations
-- [ ] Image/video/audio provider adapters and studios
+- [ ] Voice, image, video and audio provider integrations
 - [ ] Security audit, integration tests and signed APK
 
 ## Truthful status
-The current app is a navigable visual foundation. The 34 sections are represented, but most are module shells rather than completed functional systems. API onboarding is a prototype and intentionally does not accept real secrets yet. No production backend, real AI inference, Android device-control service, or APK has been delivered at this stage.
+The current app is a navigable visual foundation. All 34 sections are represented, but most are module shells, not completed functional systems. API onboarding is a prototype and must not be used to enter real secrets. No production backend, real AI inference, Android device-control service or APK has been delivered yet.
