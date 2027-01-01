@@ -38,8 +38,23 @@ jobs:
           for name in ("MainActivity.kt", "ScreenCaptureService.kt", "IslandOverlayService.kt"):
               shutil.copyfile(Path("native/android") / name, kotlin_dir / name)
 
+          # Install the original KYRON adaptive launcher icon.
+          res_root = root / "res"
+          for source, target in [
+              (Path("native/android/res/drawable/kyron_launcher_foreground.xml"), res_root / "drawable/kyron_launcher_foreground.xml"),
+              (Path("native/android/res/mipmap-anydpi-v26/ic_launcher.xml"), res_root / "mipmap-anydpi-v26/ic_launcher.xml"),
+              (Path("native/android/res/values/kyron_colors.xml"), res_root / "values/kyron_colors.xml"),
+          ]:
+              target.parent.mkdir(parents=True, exist_ok=True)
+              shutil.copyfile(source, target)
+
           manifest = root / "AndroidManifest.xml"
           content = manifest.read_text()
+          content = content.replace(
+              '<application',
+              '<application android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher"',
+              1
+          )
           permissions = [
               '    <uses-permission android:name="android.permission.INTERNET" />',
               '    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />',
