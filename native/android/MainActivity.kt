@@ -77,6 +77,7 @@ class MainActivity : FlutterActivity() {
                 }
                 "getStatus" -> result.success(ScreenCaptureService.isActive)
                 "hasOverlayPermission" -> result.success(Build.VERSION.SDK_INT < 23 || Settings.canDrawOverlays(this))
+                "getOverlayStatus" -> result.success(IslandOverlayService.isRunning && (Build.VERSION.SDK_INT < 23 || Settings.canDrawOverlays(this)))
                 "requestOverlayPermission" -> {
                     if (Build.VERSION.SDK_INT < 23 || Settings.canDrawOverlays(this)) {
                         result.success(true)
