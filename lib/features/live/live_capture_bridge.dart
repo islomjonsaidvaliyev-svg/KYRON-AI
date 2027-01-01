@@ -92,6 +92,17 @@ class LiveCaptureBridge {
     }
   }
 
+  static Future<String?> recognizeLatestFrame() async {
+    if (!isSupported) return null;
+    try {
+      return await _channel.invokeMethod<String>('recognizeLatestFrame');
+    } on PlatformException {
+      rethrow;
+    } on MissingPluginException {
+      return null;
+    }
+  }
+
   static Future<Uint8List?> latestFrame() async {
     if (!isSupported) return null;
     try {
