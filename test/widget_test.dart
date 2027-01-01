@@ -10,13 +10,9 @@ import 'package:kyron_ai/main.dart';
 
 void main() {
   setUp(() {
-    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
     SharedPreferences.setMockInitialValues(<String, Object>{
       'kyron.first_run.completed.v1': true,
     });
-  });
-  tearDown(() {
-    debugDefaultTargetPlatformOverride = null;
   });
   test('local tasks round-trip through JSON', () {
     final original = LocalTask(title: 'Vazifani tugatish', done: true);
