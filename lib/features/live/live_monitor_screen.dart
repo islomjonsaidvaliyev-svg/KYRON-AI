@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -16,11 +17,40 @@ class _LiveMonitorScreenState extends State<LiveMonitorScreen> {
   Uint8List? _frame;
   bool _busy = false;
   String? _message;
+  Timer? _frameTimer;
 
   @override
   void initState() {
     super.initState();
-    LiveCaptureBridge.refreshStatus();
+    LiveCaptureBridge.isActive.addListener(_onCaptureChanged);
+    LiveCaptureBridge.refreshStatus().then((active) {
+      if (active) _startFramePolling();
+    });
+  }
+
+  void _onCaptureChanged() {
+    if (LiveCaptureBridge.isActive.value) {
+      _startFramePolling();
+    } else {
+      _frameTimer?.cancel();
+      _frameTimer = null;
+      if (mounted) setState(() => _frame = null);
+    }
+  }
+
+  void _startFramePolling() {
+    if (_frameTimer != null) return;
+    _refreshFrame();
+    _frameTimer = Timer.periodic(const Duration(milliseconds: 800), (_) {
+      _refreshFrame();
+    });
+  }
+
+  @override
+  void dispose() {
+    LiveCaptureBridge.isActive.removeListener(_onCaptureChanged);
+    _frameTimer?.cancel();
+    super.dispose();
   }
 
   Future<void> _toggleCapture(bool active) async {
