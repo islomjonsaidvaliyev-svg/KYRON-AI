@@ -1,6 +1,8 @@
 package com.kyronai.kyron_ai
 
 import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
 import android.media.projection.MediaProjectionManager
 import android.os.Build
 import androidx.activity.result.contract.ActivityResultContracts
@@ -59,6 +61,26 @@ class MainActivity : FlutterActivity() {
                     result.success(true)
                 }
                 "getStatus" -> result.success(ScreenCaptureService.isActive)
+                "hasOverlayPermission" -> result.success(Build.VERSION.SDK_INT < 23 || Settings.canDrawOverlays(this))
+                "requestOverlayPermission" -> {
+                    if (Build.VERSION.SDK_INT < 23 || Settings.canDrawOverlays(this)) {
+                        result.success(true)
+                    } else {
+                        startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")))
+                        result.success(false)
+                    }
+                }
+                "startIslandOverlay" -> {
+                    if (Build.VERSION.SDK_INT >= 23 && !Settings.canDrawOverlays(this)) {
+                        result.success(false)
+                    } else {
+                        startService(Intent(this, IslandOverlayService::class.java))
+                        result.success(true)
+                    }
+                }
+                "stopIslandOverlay" -> {
+                    result.success(stopService(Intent(this, IslandOverlayService::class.java)))
+                }
                 "getLatestFrame" -> result.success(ScreenCaptureService.latestFrame)
                 else -> result.notImplemented()
             }
