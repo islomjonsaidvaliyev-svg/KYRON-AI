@@ -26,14 +26,12 @@ class MotionPressable extends StatefulWidget {
     required this.onTap,
     required this.child,
     this.scale = .965,
-    this.borderRadius,
     this.enabled = true,
   });
 
   final VoidCallback onTap;
   final Widget child;
   final double scale;
-  final BorderRadius? borderRadius;
   final bool enabled;
 
   @override
