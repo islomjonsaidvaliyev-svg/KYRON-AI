@@ -2,17 +2,29 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../core/theme/kyron_colors.dart';
+import '../api/api_credential_store.dart';
+import '../api/gemini_api_client.dart';
 
 class ChatScreen extends StatefulWidget {
-  const ChatScreen({super.key, required this.onConnectProvider});
+  const ChatScreen({
+    super.key,
+    required this.onConnectProvider,
+    this.loadApiKey,
+    this.generateReply,
+  });
 
   final VoidCallback onConnectProvider;
+  final Future<String?> Function()? loadApiKey;
+  final Future<String> Function({
+    required String apiKey,
+    required List<GeminiChatTurn> history,
+  })? generateReply;
 
   @override
   State<ChatScreen> createState() => _ChatScreenState();
 }
 
-enum _MessageRole { user, system }
+enum _MessageRole { user, assistant, system }
 
 class _ChatMessage {
   const _ChatMessage({
@@ -29,16 +41,21 @@ class _ChatMessage {
 class _ChatScreenState extends State<ChatScreen> {
   final _composer = TextEditingController();
   final _scrollController = ScrollController();
+  final _credentialStore = ApiCredentialStore();
+  final _gemini = GeminiApiClient();
   final List<_ChatMessage> _messages = <_ChatMessage>[];
+  bool _sending = false;
 
   @override
   void dispose() {
     _composer.dispose();
     _scrollController.dispose();
+    _gemini.close();
     super.dispose();
   }
 
-  void _sendMessage([String? suggestedText]) {
+  Future<void> _sendMessage([String? suggestedText]) async {
+    if (_sending) return;
     final text = (suggestedText ?? _composer.text).trim();
     if (text.isEmpty) return;
 
@@ -48,16 +65,69 @@ class _ChatScreenState extends State<ChatScreen> {
         role: _MessageRole.user,
         createdAt: DateTime.now(),
       ));
+      _composer.clear();
+      _sending = true;
+    });
+    _scrollToBottom();
+
+    try {
+      final apiKey = widget.loadApiKey != null
+          ? await widget.loadApiKey!()
+          : await _credentialStore.readGeminiApiKey();
+
+      if (apiKey == null || apiKey.trim().isEmpty) {
+        _appendMessage(
+          'Gemini provayderi ulanmagan. Haqiqiy AI javobini olish uchun API Manager bo‘limida ulanishni sozlang.',
+          _MessageRole.system,
+        );
+        return;
+      }
+
+      final history = _messages
+          .where((message) =>
+              message.role == _MessageRole.user ||
+              message.role == _MessageRole.assistant)
+          .map((message) => GeminiChatTurn(
+                role: message.role == _MessageRole.user ? 'user' : 'model',
+                text: message.text,
+              ))
+          .toList(growable: false);
+
+      final reply = widget.generateReply != null
+          ? await widget.generateReply!(apiKey: apiKey, history: history)
+          : await _gemini.generateReply(apiKey: apiKey, history: history);
+
+      if (mounted) _appendMessage(reply, _MessageRole.assistant);
+    } on GeminiApiException catch (error) {
+      if (mounted) _appendMessage(error.message, _MessageRole.system);
+    } catch (_) {
+      if (mounted) {
+        _appendMessage(
+          'Internet yoki xavfsiz saqlash bilan bog‘liq xatolik. Ulanishni tekshirib, qayta urinib ko‘ring.',
+          _MessageRole.system,
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _sending = false);
+        _scrollToBottom();
+      }
+    }
+  }
+
+  void _appendMessage(String text, _MessageRole role) {
+    if (!mounted) return;
+    setState(() {
       _messages.add(_ChatMessage(
-        text: 'Xabaringiz ushbu suhbat oynasida saqlandi. AI javobini olish uchun '
-            'avval API Manager orqali cloud provayderini ulang. Hozircha KYRON '
-            'sizga soxta AI javobini ko‘rsatmaydi.',
-        role: _MessageRole.system,
+        text: text,
+        role: role,
         createdAt: DateTime.now(),
       ));
-      _composer.clear();
     });
+    _scrollToBottom();
+  }
 
+  void _scrollToBottom() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (_scrollController.hasClients) {
         _scrollController.animateTo(
@@ -78,7 +148,7 @@ class _ChatScreenState extends State<ChatScreen> {
   }
 
   Future<void> _clearConversation() async {
-    if (_messages.isEmpty) return;
+    if (_messages.isEmpty || _sending) return;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -109,6 +179,7 @@ class _ChatScreenState extends State<ChatScreen> {
       children: [
         _ChatToolbar(
           messageCount: _messages.length,
+          isSending: _sending,
           onClear: _clearConversation,
           onConnect: widget.onConnectProvider,
         ),
@@ -117,6 +188,7 @@ class _ChatScreenState extends State<ChatScreen> {
         ),
         _Composer(
           controller: _composer,
+          isSending: _sending,
           onSend: _sendMessage,
         ),
       ],
@@ -161,7 +233,7 @@ class _ChatScreenState extends State<ChatScreen> {
               ),
               const SizedBox(height: 8),
               const Text(
-                'Vazifani yozing. Provayder ulangach, KYRON uni mos agentga yo‘naltiradi.',
+                'Vazifani yozing. Ulangan cloud model javobni bevosita chatga qaytaradi.',
                 textAlign: TextAlign.center,
                 style: TextStyle(color: C.muted, fontSize: 11, height: 1.55),
               ),
@@ -184,8 +256,8 @@ class _ChatScreenState extends State<ChatScreen> {
               _PromptTile(
                 icon: Icons.travel_explore_rounded,
                 title: 'Mavzuni tadqiq qil',
-                subtitle: 'Manbalar va qisqa xulosa tayyorlash',
-                onTap: () => _sendMessage('Quyidagi mavzuni tadqiq qil: '),
+                subtitle: 'Mavzuni tushuntirish va tahlil',
+                onTap: () => _sendMessage('Quyidagi mavzuni tahlil qil: '),
               ),
               _PromptTile(
                 icon: Icons.code_rounded,
@@ -195,9 +267,9 @@ class _ChatScreenState extends State<ChatScreen> {
               ),
               _PromptTile(
                 icon: Icons.account_tree_rounded,
-                title: 'Jarayonni avtomatlashtir',
-                subtitle: 'Bosqichlar va kerakli ruxsatlarni rejalash',
-                onTap: () => _sendMessage('Quyidagi jarayonni avtomatlashtirish rejasini tuz: '),
+                title: 'Jarayonni rejalashtir',
+                subtitle: 'Bosqichlar va ruxsatlar',
+                onTap: () => _sendMessage('Quyidagi jarayon uchun reja tuz: '),
               ),
             ],
           ),
@@ -210,20 +282,28 @@ class _ChatScreenState extends State<ChatScreen> {
     return ListView.builder(
       controller: _scrollController,
       padding: const EdgeInsets.fromLTRB(15, 18, 15, 24),
-      itemCount: _messages.length,
+      itemCount: _messages.length + (_sending ? 1 : 0),
       itemBuilder: (context, index) {
+        if (_sending && index == _messages.length) {
+          return const _ThinkingIndicator();
+        }
         final message = _messages[index];
         final isUser = message.role == _MessageRole.user;
+        final isAssistant = message.role == _MessageRole.assistant;
         return Align(
           alignment: isUser ? Alignment.centerRight : Alignment.centerLeft,
           child: Container(
             constraints: BoxConstraints(
-              maxWidth: MediaQuery.sizeOf(context).width * .84,
+              maxWidth: MediaQuery.sizeOf(context).width * .86,
             ),
             margin: const EdgeInsets.only(bottom: 12),
             padding: const EdgeInsets.fromLTRB(13, 11, 10, 9),
             decoration: BoxDecoration(
-              color: isUser ? C.deep.withValues(alpha: .34) : C.surface,
+              color: isUser
+                  ? C.deep.withValues(alpha: .34)
+                  : isAssistant
+                      ? C.surface
+                      : C.amber.withValues(alpha: .07),
               borderRadius: BorderRadius.only(
                 topLeft: const Radius.circular(17),
                 topRight: const Radius.circular(17),
@@ -233,7 +313,9 @@ class _ChatScreenState extends State<ChatScreen> {
               border: Border.all(
                 color: isUser
                     ? C.violet.withValues(alpha: .34)
-                    : C.border,
+                    : isAssistant
+                        ? C.border
+                        : C.amber.withValues(alpha: .24),
               ),
             ),
             child: Column(
@@ -243,13 +325,21 @@ class _ChatScreenState extends State<ChatScreen> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(
-                      isUser ? Icons.person_outline_rounded : Icons.info_outline_rounded,
+                      isUser
+                          ? Icons.person_outline_rounded
+                          : isAssistant
+                              ? Icons.auto_awesome_rounded
+                              : Icons.info_outline_rounded,
                       size: 13,
-                      color: isUser ? const Color(0xFFD9B8FF) : C.amber,
+                      color: isUser
+                          ? const Color(0xFFD9B8FF)
+                          : isAssistant
+                              ? const Color(0xFFB98BEA)
+                              : C.amber,
                     ),
                     const SizedBox(width: 6),
                     Text(
-                      isUser ? 'SIZ' : 'KYRON HOLATI',
+                      isUser ? 'SIZ' : isAssistant ? 'KYRON AI' : 'TIZIM',
                       style: const TextStyle(
                         color: C.muted,
                         fontSize: 8,
@@ -267,7 +357,7 @@ class _ChatScreenState extends State<ChatScreen> {
                 const SizedBox(height: 8),
                 SelectableText(
                   message.text,
-                  style: const TextStyle(fontSize: 12, height: 1.55),
+                  style: const TextStyle(fontSize: 12, height: 1.6),
                 ),
                 const SizedBox(height: 5),
                 Align(
@@ -299,11 +389,13 @@ class _ChatScreenState extends State<ChatScreen> {
 class _ChatToolbar extends StatelessWidget {
   const _ChatToolbar({
     required this.messageCount,
+    required this.isSending,
     required this.onClear,
     required this.onConnect,
   });
 
   final int messageCount;
+  final bool isSending;
   final VoidCallback onClear;
   final VoidCallback onConnect;
 
@@ -318,24 +410,28 @@ class _ChatToolbar extends StatelessWidget {
         children: [
           const _StatusDot(),
           const SizedBox(width: 8),
-          const Expanded(
+          Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Chief Agent', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800)),
-                Text('Cloud provider ulanmagan', style: TextStyle(fontSize: 9, color: C.muted)),
+                const Text('Chief Agent',
+                    style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800)),
+                Text(
+                  isSending ? 'Gemini javob tayyorlamoqda…' : 'Cloud chat • Gemini adapter',
+                  style: const TextStyle(fontSize: 9, color: C.muted),
+                ),
               ],
             ),
           ),
           TextButton.icon(
-            onPressed: onConnect,
+            onPressed: isSending ? null : onConnect,
             icon: const Icon(Icons.link_rounded, size: 14),
-            label: const Text('Ulash', style: TextStyle(fontSize: 10)),
+            label: const Text('API', style: TextStyle(fontSize: 10)),
             style: TextButton.styleFrom(foregroundColor: const Color(0xFFD5AFFF)),
           ),
           IconButton(
             tooltip: 'Suhbatni tozalash',
-            onPressed: messageCount == 0 ? null : onClear,
+            onPressed: messageCount == 0 || isSending ? null : onClear,
             icon: const Icon(Icons.delete_outline_rounded, size: 18),
             color: C.muted,
           ),
@@ -346,9 +442,14 @@ class _ChatToolbar extends StatelessWidget {
 }
 
 class _Composer extends StatelessWidget {
-  const _Composer({required this.controller, required this.onSend});
+  const _Composer({
+    required this.controller,
+    required this.isSending,
+    required this.onSend,
+  });
 
   final TextEditingController controller;
+  final bool isSending;
   final ValueChanged<String> onSend;
 
   @override
@@ -365,18 +466,19 @@ class _Composer extends StatelessWidget {
             children: [
               _MiniTag(label: 'CHIEF AGENT'),
               SizedBox(width: 6),
-              _MiniTag(label: 'APPROVAL FIRST'),
+              _MiniTag(label: 'CLOUD AI'),
               Spacer(),
-              Text('Enter — yuborish', style: TextStyle(color: C.muted, fontSize: 8)),
+              Text('Enter — yuborish',
+                  style: TextStyle(color: C.muted, fontSize: 8)),
             ],
           ),
           const SizedBox(height: 9),
           Row(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              _ComposerAction(
+              const _ComposerAction(
                 icon: Icons.attach_file_rounded,
-                tooltip: 'Fayl biriktirish — keyingi integratsiyada',
+                tooltip: 'Fayl biriktirish keyingi bosqichda ulanadi',
               ),
               const SizedBox(width: 6),
               Expanded(
@@ -384,6 +486,7 @@ class _Composer extends StatelessWidget {
                   controller: controller,
                   minLines: 1,
                   maxLines: 5,
+                  enabled: !isSending,
                   textInputAction: TextInputAction.send,
                   onSubmitted: onSend,
                   style: const TextStyle(fontSize: 12, height: 1.4),
@@ -392,7 +495,8 @@ class _Composer extends StatelessWidget {
                     hintStyle: const TextStyle(color: C.muted, fontSize: 11),
                     filled: true,
                     fillColor: C.bg,
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 13, vertical: 12),
+                    contentPadding:
+                        const EdgeInsets.symmetric(horizontal: 13, vertical: 12),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(15),
                       borderSide: const BorderSide(color: C.border),
@@ -412,9 +516,18 @@ class _Composer extends StatelessWidget {
               ValueListenableBuilder<TextEditingValue>(
                 valueListenable: controller,
                 builder: (context, value, _) => IconButton.filled(
-                  tooltip: 'Xabar yuborish',
-                  onPressed: value.text.trim().isEmpty ? null : () => onSend(value.text),
-                  icon: const Icon(Icons.arrow_upward_rounded, size: 19),
+                  tooltip: isSending ? 'Javob kutilmoqda' : 'Xabar yuborish',
+                  onPressed: isSending || value.text.trim().isEmpty
+                      ? null
+                      : () => onSend(value.text),
+                  icon: isSending
+                      ? const SizedBox(
+                          width: 17,
+                          height: 17,
+                          child: CircularProgressIndicator(
+                              strokeWidth: 2, color: Colors.white),
+                        )
+                      : const Icon(Icons.arrow_upward_rounded, size: 19),
                   style: IconButton.styleFrom(
                     backgroundColor: C.violet,
                     disabledBackgroundColor: C.raised,
@@ -427,7 +540,7 @@ class _Composer extends StatelessWidget {
           ),
           const SizedBox(height: 7),
           const Text(
-            'KYRON javob berishdan oldin ulangan AI provayder mavjudligini tekshiradi.',
+            'Javob to‘g‘ridan-to‘g‘ri tanlangan cloud provayderdan olinadi.',
             textAlign: TextAlign.center,
             style: TextStyle(color: C.muted, fontSize: 8),
           ),
@@ -435,6 +548,38 @@ class _Composer extends StatelessWidget {
       ),
     );
   }
+}
+
+class _ThinkingIndicator extends StatelessWidget {
+  const _ThinkingIndicator();
+
+  @override
+  Widget build(BuildContext context) => Align(
+        alignment: Alignment.centerLeft,
+        child: Container(
+          margin: const EdgeInsets.only(bottom: 12),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          decoration: BoxDecoration(
+            color: C.surface,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: C.border),
+          ),
+          child: const Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SizedBox(
+                width: 13,
+                height: 13,
+                child: CircularProgressIndicator(
+                    strokeWidth: 1.8, color: Color(0xFFB98BEA)),
+              ),
+              SizedBox(width: 9),
+              Text('KYRON javob tayyorlamoqda…',
+                  style: TextStyle(color: C.muted, fontSize: 10)),
+            ],
+          ),
+        ),
+      );
 }
 
 class _ComposerAction extends StatelessWidget {
@@ -502,13 +647,18 @@ class _PromptTile extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(title, style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w800)),
+                        Text(title,
+                            style: const TextStyle(
+                                fontSize: 10, fontWeight: FontWeight.w800)),
                         const SizedBox(height: 3),
-                        Text(subtitle, style: const TextStyle(fontSize: 9, color: C.muted)),
+                        Text(subtitle,
+                            style: const TextStyle(
+                                fontSize: 9, color: C.muted)),
                       ],
                     ),
                   ),
-                  const Icon(Icons.arrow_forward_ios_rounded, size: 11, color: C.muted),
+                  const Icon(Icons.arrow_forward_ios_rounded,
+                      size: 11, color: C.muted),
                 ],
               ),
             ),
@@ -532,12 +682,13 @@ class _ProviderNotice extends StatelessWidget {
         child: const Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(Icons.cloud_off_rounded, color: C.amber, size: 16),
+            Icon(Icons.cloud_outlined, color: C.amber, size: 16),
             SizedBox(width: 8),
             Expanded(
               child: Text(
-                'AI provayderi ulanmagan. Hozir xabarlar faqat joriy oynada saqlanadi; haqiqiy AI javoblari hali yoqilmagan.',
-                style: TextStyle(color: Color(0xFFD4C5AF), fontSize: 9, height: 1.5),
+                'Haqiqiy javob olish uchun API Manager’da Gemini API kalitini ulang. Kalit telefonda shifrlangan holda saqlanadi.',
+                style: TextStyle(
+                    color: Color(0xFFD4C5AF), fontSize: 9, height: 1.5),
               ),
             ),
           ],
