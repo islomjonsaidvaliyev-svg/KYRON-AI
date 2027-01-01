@@ -49,14 +49,14 @@ jobs:
           ]
           for permission in permissions:
               if permission not in content:
-                  content = content.replace("    <application", permission + "\\n    <application", 1)
+                  content = content.replace("    <application", permission + "\n    <application", 1)
 
           service = """        <service
               android:name="com.kyronai.kyron_ai.ScreenCaptureService"
               android:exported="false"
               android:foregroundServiceType="mediaProjection" />"""
           if "ScreenCaptureService" not in content:
-              content = content.replace("    </application>", service + "\\n    </application>")
+              content = content.replace("    </application>", service + "\n    </application>")
           manifest.write_text(content)
           PY
 
