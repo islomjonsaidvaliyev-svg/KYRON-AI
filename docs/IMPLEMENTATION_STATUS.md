@@ -29,7 +29,7 @@
 - [x] Rate, pitch and volume controls
 - [x] User-initiated stop/listen controls
 - [x] Fixed local voice commands in Uzbek, Russian and English
-- [ ] Add Android project scaffold and microphone permission manifest
+- [x] Generate Android scaffold in CI and add microphone permission manifest
 - [ ] Validate offline language packs on the target Android phone
 - [ ] Verify TTS voices and actual locale coverage on device
 - [ ] Add scheduled reminder notifications
@@ -43,7 +43,7 @@
 - [ ] Provider eligibility, terms and privacy review before enabling integrations
 
 ## Verification
-The code and widget tests have been committed, but GitHub Actions results are not yet confirmed. No physical Android device validation has been performed. The repository currently lacks a committed Android platform scaffold, so an installable APK is not yet available.
+GitHub Actions is running the current analyzer, widget tests and release APK build; its result must be checked before calling the build verified. No physical Android device validation has been performed. The Android scaffold is generated in CI from the Flutter SDK; the committed Kotlin integration sources are copied into that scaffold during the build.
 
 ## Truthful current status
 KYRON has a Flutter UI shell, animated core, local chat history, optional first-run onboarding, offline tasks/notes/calculator, and a Voice Studio that calls the device speech and TTS engines. Offline speech depends on the device having the relevant offline language pack. The app does not yet have an offline generative AI model, real cloud AI provider connections, scheduled notification delivery, arbitrary Android app launching or a signed APK. Local preferences are not secure secret storage.
