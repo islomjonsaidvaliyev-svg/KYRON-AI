@@ -98,8 +98,11 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Salom KYRON'), findsOneWidget);
-    expect(find.textContaining('soxta AI javobini'), findsOneWidget);
     expect(store.messages.where((message) => message.role == 'user').length, 1);
+    expect(
+      store.messages.any((message) => message.text.contains('Cloud AI hozircha faollashtirilmagan')),
+      isTrue,
+    );
   });
 
   testWidgets('chat restores previously saved messages', (tester) async {
