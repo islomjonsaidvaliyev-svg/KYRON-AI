@@ -26,9 +26,15 @@ class _LiveMonitorScreenState extends State<LiveMonitorScreen> {
   void initState() {
     super.initState();
     LiveCaptureBridge.isActive.addListener(_onCaptureChanged);
+    LiveCaptureBridge.overlayEnabled.addListener(_onOverlayChanged);
+    LiveCaptureBridge.refreshOverlayStatus();
     LiveCaptureBridge.refreshStatus().then((active) {
       if (active) _startFramePolling();
     });
+  }
+
+  void _onOverlayChanged() {
+    if (mounted) setState(() => _overlayEnabled = LiveCaptureBridge.overlayEnabled.value);
   }
 
   void _onCaptureChanged() {
@@ -37,7 +43,12 @@ class _LiveMonitorScreenState extends State<LiveMonitorScreen> {
     } else {
       _frameTimer?.cancel();
       _frameTimer = null;
-      if (mounted) setState(() => _frame = null);
+      if (mounted) {
+        setState(() {
+          _frame = null;
+          _recognizedText = null;
+        });
+      }
     }
   }
 
@@ -52,6 +63,7 @@ class _LiveMonitorScreenState extends State<LiveMonitorScreen> {
   @override
   void dispose() {
     LiveCaptureBridge.isActive.removeListener(_onCaptureChanged);
+    LiveCaptureBridge.overlayEnabled.removeListener(_onOverlayChanged);
     _frameTimer?.cancel();
     super.dispose();
   }
