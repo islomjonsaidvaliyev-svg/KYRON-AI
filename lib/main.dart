@@ -78,7 +78,7 @@ class _KyronShellState extends State<KyronShell> {
       child:selected==0?const HomeScreen(key:ValueKey('home')):selected==1?const ChatScreen(key:ValueKey('chat')):(selected==18||selected==24)?ApiScreen(key:ValueKey(selected)):WorkspaceScreen(section:sections[selected],key:ValueKey(selected)))),
     ])),
    ])),
-   bottomNavigationBar:wide?null:NavigationBar(height:67,backgroundColor:C.surface,indicatorColor:C.deep.withOpacity(.6),
+   bottomNavigationBar:wide?null:NavigationBar(height:67,backgroundColor:C.surface,indicatorColor:C.deep.withValues(alpha: .6),
     selectedIndex:selected==0?0:selected==1?1:selected==3?2:3,onDestinationSelected:(i)=>go([0,1,3,5][i]),
     destinations:const [NavigationDestination(icon:Icon(Icons.grid_view_rounded),label:'Home'),NavigationDestination(icon:Icon(Icons.forum_outlined),label:'Chat'),NavigationDestination(icon:Icon(Icons.hub_outlined),label:'Agents'),NavigationDestination(icon:Icon(Icons.widgets_outlined),label:'Tools')]),
   );
@@ -104,7 +104,7 @@ class SideMenu extends StatelessWidget {
   final groups=sections.map((e)=>e.group).toSet();
   return Container(decoration:const BoxDecoration(color:C.surface,border:Border(right:BorderSide(color:C.border))),child:Column(children:[
    Padding(padding:const EdgeInsets.fromLTRB(13,17,10,16),child:Row(children:[
-    Container(width:42,height:42,decoration:BoxDecoration(borderRadius:BorderRadius.circular(14),gradient:const LinearGradient(colors:[C.violet,C.deep]),boxShadow:[BoxShadow(color:C.violet.withOpacity(.28),blurRadius:20)]),child:const Icon(Icons.all_inclusive_rounded,color:Colors.white,size:25)),
+    Container(width:42,height:42,decoration:BoxDecoration(borderRadius:BorderRadius.circular(14),gradient:const LinearGradient(colors:[C.violet,C.deep]),boxShadow:[BoxShadow(color:C.violet.withValues(alpha: .28),blurRadius:20)]),child:const Icon(Icons.all_inclusive_rounded,color:Colors.white,size:25)),
     if(!compact)...[const SizedBox(width:10),const Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text('KYRON',style:TextStyle(fontWeight:FontWeight.w900,letterSpacing:2.2,fontSize:16)),Text('AGENT OPERATING SYSTEM',style:TextStyle(color:C.muted,fontSize:7,letterSpacing:1))]))],
    ])),
    if(!compact)const Padding(padding:EdgeInsets.symmetric(horizontal:12),child:SearchField()),
@@ -122,7 +122,7 @@ class SearchField extends StatelessWidget { const SearchField({super.key}); @ove
 class MenuItem extends StatelessWidget {
  const MenuItem({super.key,required this.item,required this.active,required this.compact,required this.onTap});
  final Section item;final bool active,compact;final VoidCallback onTap;
- @override Widget build(BuildContext context)=>Padding(padding:const EdgeInsets.symmetric(vertical:2),child:Tooltip(message:compact?item.name:'',child:InkWell(onTap:onTap,borderRadius:BorderRadius.circular(11),child:AnimatedContainer(duration:200.ms,padding:EdgeInsets.symmetric(horizontal:compact?14:10,vertical:10),decoration:BoxDecoration(borderRadius:BorderRadius.circular(11),gradient:active?LinearGradient(colors:[C.deep.withOpacity(.65),C.violet.withOpacity(.12)]):null,border:Border.all(color:active?C.violet.withOpacity(.35):Colors.transparent)),child:Row(children:[
+ @override Widget build(BuildContext context)=>Padding(padding:const EdgeInsets.symmetric(vertical:2),child:Tooltip(message:compact?item.name:'',child:InkWell(onTap:onTap,borderRadius:BorderRadius.circular(11),child:AnimatedContainer(duration:200.ms,padding:EdgeInsets.symmetric(horizontal:compact?14:10,vertical:10),decoration:BoxDecoration(borderRadius:BorderRadius.circular(11),gradient:active?LinearGradient(colors:[C.deep.withValues(alpha: .65),C.violet.withValues(alpha: .12)]):null,border:Border.all(color:active?C.violet.withValues(alpha: .35):Colors.transparent)),child:Row(children:[
   Icon(item.icon,size:18,color:active?const Color(0xFFD9B3FF):C.muted),
   if(!compact)...[const SizedBox(width:10),Expanded(child:Text(item.name,maxLines:1,overflow:TextOverflow.ellipsis,style:TextStyle(fontSize:11,fontWeight:active?FontWeight.w800:FontWeight.w500,color:active?C.white:const Color(0xFFC4BEC9)))),if(active)Container(width:5,height:5,decoration:const BoxDecoration(color:C.violet,shape:BoxShape.circle))],
  ])))));
@@ -156,7 +156,7 @@ class CoreHero extends StatefulWidget { const CoreHero({super.key}); @override S
 class _CoreHeroState extends State<CoreHero> with SingleTickerProviderStateMixin {
  late final AnimationController ctl=AnimationController(vsync:this,duration:const Duration(seconds:8))..repeat();
  @override void dispose(){ctl.dispose();super.dispose();}
- @override Widget build(BuildContext context)=>Container(width:double.infinity,padding:const EdgeInsets.fromLTRB(17,18,17,16),decoration:BoxDecoration(borderRadius:BorderRadius.circular(26),gradient:const LinearGradient(begin:Alignment.topLeft,end:Alignment.bottomRight,colors:[Color(0xFF21142D),Color(0xFF100E14),Color(0xFF17121D)]),border:Border.all(color:const Color(0xFF49345A)),boxShadow:[BoxShadow(color:C.violet.withOpacity(.12),blurRadius:34)]),child:Column(children:[
+ @override Widget build(BuildContext context)=>Container(width:double.infinity,padding:const EdgeInsets.fromLTRB(17,18,17,16),decoration:BoxDecoration(borderRadius:BorderRadius.circular(26),gradient:const LinearGradient(begin:Alignment.topLeft,end:Alignment.bottomRight,colors:[Color(0xFF21142D),Color(0xFF100E14),Color(0xFF17121D)]),border:Border.all(color:const Color(0xFF49345A)),boxShadow:[BoxShadow(color:C.violet.withValues(alpha: .12),blurRadius:34)]),child:Column(children:[
   const Row(children:[LiveDot(),SizedBox(width:7),Text('KYRON NEURAL CORE',style:TextStyle(fontSize:8,letterSpacing:2,fontWeight:FontWeight.w800,color:Color(0xFFD5B5EF))),Spacer(),TinyTag('CLOUD MODE')]),
   const SizedBox(height:9),SizedBox(height:148,child:AnimatedBuilder(animation:ctl,builder:(context,_)=>CustomPaint(size:Size.infinite,painter:OrbPainter(ctl.value)))),
   const Text('Intelligence, orchestrated.',style:TextStyle(fontSize:18,fontWeight:FontWeight.w900,letterSpacing:-.4)),
@@ -166,16 +166,59 @@ class _CoreHeroState extends State<CoreHero> with SingleTickerProviderStateMixin
  ]));
 }
 class OrbPainter extends CustomPainter {
- OrbPainter(this.t);final double t;
- @override void paint(Canvas canvas,Size s){
-  final c=Offset(s.width/2,s.height/2);final pulse=.94+.06*math.sin(t*math.pi*2);
-  canvas.drawCircle(c,76*pulse,Paint()..shader=RadialGradient(colors:[C.violet.withOpacity(.3),C.deep.withOpacity(.12),Colors.transparent]).createShader(Rect.fromCircle(center:c,radius:76*pulse)));
-  for(var i=0;i<3;i++){canvas.save();canvas.translate(c.dx,c.dy);canvas.rotate(t*math.pi*2*(i.isEven?1:-.7)+i);canvas.drawOval(Rect.fromCenter(center:Offset.zero,width:120+i*20,height:36+i*15),Paint()..style=PaintingStyle.stroke..strokeWidth:1..color=C.violet.withOpacity(.28+i*.08));canvas.restore();}
-  canvas.drawCircle(c,40*pulse,Paint()..shader=const RadialGradient(colors:[Color(0xFFE3C5FF),Color(0xFFB45CFF),Color(0xFF6416A0),Color(0xFF180E22)],stops:[0,.25,.67,1]).createShader(Rect.fromCircle(center:c,radius:42)));
-  canvas.drawCircle(c,43*pulse,Paint()..style=PaintingStyle.stroke..strokeWidth:1.2..color=const Color(0x99D8A8FF));
-  for(var i=0;i<12;i++){final a=t*math.pi*2+i*math.pi/6;canvas.drawCircle(Offset(c.dx+68*math.cos(a),c.dy+35*math.sin(a)),1.5,Paint()..color=const Color(0xFFDDBBFF));}
- }
- @override bool shouldRepaint(covariant OrbPainter old)=>old.t!=t;
+  OrbPainter(this.t);
+  final double t;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = Offset(size.width / 2, size.height / 2);
+    final pulse = .94 + .06 * math.sin(t * math.pi * 2);
+    final glowPaint = Paint()
+      ..shader = RadialGradient(
+        colors: [C.violet.withValues(alpha: .3), C.deep.withValues(alpha: .12), Colors.transparent],
+      ).createShader(Rect.fromCircle(center: center, radius: 76 * pulse));
+    canvas.drawCircle(center, 76 * pulse, glowPaint);
+
+    for (var i = 0; i < 3; i++) {
+      canvas.save();
+      canvas.translate(center.dx, center.dy);
+      canvas.rotate(t * math.pi * 2 * (i.isEven ? 1 : -.7) + i);
+      final orbitPaint = Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1
+        ..color = C.violet.withValues(alpha: .28 + i * .08);
+      canvas.drawOval(
+        Rect.fromCenter(center: Offset.zero, width: 120 + i * 20, height: 36 + i * 15),
+        orbitPaint,
+      );
+      canvas.restore();
+    }
+
+    final corePaint = Paint()
+      ..shader = const RadialGradient(
+        colors: [Color(0xFFE3C5FF), Color(0xFFB45CFF), Color(0xFF6416A0), Color(0xFF180E22)],
+        stops: [0, .25, .67, 1],
+      ).createShader(Rect.fromCircle(center: center, radius: 42));
+    canvas.drawCircle(center, 40 * pulse, corePaint);
+
+    final outlinePaint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.2
+      ..color = const Color(0x99D8A8FF);
+    canvas.drawCircle(center, 43 * pulse, outlinePaint);
+
+    for (var i = 0; i < 12; i++) {
+      final angle = t * math.pi * 2 + i * math.pi / 6;
+      final particle = Offset(
+        center.dx + 68 * math.cos(angle),
+        center.dy + 35 * math.sin(angle),
+      );
+      canvas.drawCircle(particle, 1.5, Paint()..color = const Color(0xFFDDBBFF));
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant OrbPainter oldDelegate) => oldDelegate.t != t;
 }
 
 class ChatScreen extends StatefulWidget { const ChatScreen({super.key});@override State<ChatScreen> createState()=>_ChatScreenState(); }
@@ -184,12 +227,12 @@ class _ChatScreenState extends State<ChatScreen>{
  @override void dispose(){input.dispose();super.dispose();}
  @override Widget build(BuildContext context)=>Column(children:[
   Expanded(child:messages.isEmpty?Center(child:Padding(padding:const EdgeInsets.all(25),child:Column(mainAxisSize:MainAxisSize.min,children:[
-   Container(width:72,height:72,decoration:BoxDecoration(shape:BoxShape.circle,color:C.deep.withOpacity(.3),border:Border.all(color:C.violet.withOpacity(.5))),child:const Icon(Icons.forum_outlined,size:31,color:Color(0xFFD6A8FF))),
+   Container(width:72,height:72,decoration:BoxDecoration(shape:BoxShape.circle,color:C.deep.withValues(alpha: .3),border:Border.all(color:C.violet.withValues(alpha: .5))),child:const Icon(Icons.forum_outlined,size:31,color:Color(0xFFD6A8FF))),
    const SizedBox(height:17),const Text('Suhbatni boshlang',style:TextStyle(fontSize:20,fontWeight:FontWeight.w900)),
    const SizedBox(height:7),const Text('Chief Agent vazifangizni kerakli mutaxassisga yo‘naltiradi.',textAlign:TextAlign.center,style:TextStyle(color:C.muted,fontSize:11)),
    const SizedBox(height:14),const TinyTag('CLOUD AI CONNECTION REQUIRED'),
   ]))):ListView(padding:const EdgeInsets.all(17),children:[
-   for(final m in messages)Align(alignment:Alignment.centerRight,child:Container(margin:const EdgeInsets.only(bottom:9),padding:const EdgeInsets.all(13),constraints:const BoxConstraints(maxWidth:290),decoration:BoxDecoration(color:C.deep.withOpacity(.35),borderRadius:BorderRadius.circular(16),border:Border.all(color:C.violet.withOpacity(.35))),child:Text(m))),
+   for(final m in messages)Align(alignment:Alignment.centerRight,child:Container(margin:const EdgeInsets.only(bottom:9),padding:const EdgeInsets.all(13),constraints:const BoxConstraints(maxWidth:290),decoration:BoxDecoration(color:C.deep.withValues(alpha: .35),borderRadius:BorderRadius.circular(16),border:Border.all(color:C.violet.withValues(alpha: .35))),child:Text(m))),
    const NoticeCard(text:'Xabar interfeysda saqlandi. Javob olish uchun API Manager orqali cloud AI provayderini ulash kerak.'),
   ])),
   Container(padding:const EdgeInsets.fromLTRB(12,9,12,11),decoration:const BoxDecoration(color:C.surface,border:Border(top:BorderSide(color:C.border))),child:Column(children:[
@@ -236,7 +279,7 @@ class WorkspaceScreen extends StatelessWidget{
  'Security Center'=>'Ruxsatlar, tasdiqlash navbati, audit jurnali va xavfsizlik holati.',
  _=>'Ushbu modul KYRON AI yagona ish maydoniga integratsiya qilinadi.'};
  @override Widget build(BuildContext context)=>SingleChildScrollView(padding:const EdgeInsets.all(17),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-  Container(width:57,height:57,decoration:BoxDecoration(borderRadius:BorderRadius.circular(17),gradient:const LinearGradient(colors:[C.deep,C.raised]),border:Border.all(color:C.violet.withOpacity(.4))),child:Icon(section.icon,color:const Color(0xFFD5AEFF),size:26)),
+  Container(width:57,height:57,decoration:BoxDecoration(borderRadius:BorderRadius.circular(17),gradient:const LinearGradient(colors:[C.deep,C.raised]),border:Border.all(color:C.violet.withValues(alpha: .4))),child:Icon(section.icon,color:const Color(0xFFD5AEFF),size:26)),
   const SizedBox(height:16),Text(section.name,style:const TextStyle(fontSize:24,fontWeight:FontWeight.w900)),
   const SizedBox(height:6),Text(description,style:const TextStyle(color:C.muted,fontSize:12,height:1.5)),
   const SizedBox(height:18),const NoticeCard(text:'Modul navigatsiya va dizayn tizimiga kiritildi. Haqiqiy ma’lumotlar va amallar backend, API hamda kerakli Android ruxsatlari ulangandan keyin faollashtiriladi.'),
@@ -250,15 +293,15 @@ class WorkspaceScreen extends StatelessWidget{
 
 class GlassButton extends StatelessWidget{
  const GlassButton({super.key,required this.icon,required this.onTap});final IconData icon;final VoidCallback onTap;
- @override Widget build(BuildContext context)=>InkWell(onTap:onTap,borderRadius:BorderRadius.circular(12),child:ClipRRect(borderRadius:BorderRadius.circular(12),child:BackdropFilter(filter:ImageFilter.blur(sigmaX:12,sigmaY:12),child:Container(width:39,height:39,decoration:BoxDecoration(color:Colors.white.withOpacity(.045),borderRadius:BorderRadius.circular(12),border:Border.all(color:Colors.white.withOpacity(.09))),child:Icon(icon,size:19,color:const Color(0xFFD4C9DD))))));
+ @override Widget build(BuildContext context)=>InkWell(onTap:onTap,borderRadius:BorderRadius.circular(12),child:ClipRRect(borderRadius:BorderRadius.circular(12),child:BackdropFilter(filter:ImageFilter.blur(sigmaX:12,sigmaY:12),child:Container(width:39,height:39,decoration:BoxDecoration(color:Colors.white.withValues(alpha: .045),borderRadius:BorderRadius.circular(12),border:Border.all(color:Colors.white.withValues(alpha: .09))),child:Icon(icon,size:19,color:const Color(0xFFD4C9DD))))));
 }
-class StatusPill extends StatelessWidget{const StatusPill({super.key});@override Widget build(BuildContext context)=>Container(padding:const EdgeInsets.symmetric(horizontal:8,vertical:7),decoration:BoxDecoration(color:C.amber.withOpacity(.08),borderRadius:BorderRadius.circular(20),border:Border.all(color:C.amber.withOpacity(.2))),child:const Row(children:[Icon(Icons.cloud_off_rounded,size:11,color:C.amber),SizedBox(width:4),Text('AI OFF',style:TextStyle(fontSize:8,color:C.amber,fontWeight:FontWeight.w800,letterSpacing:.7))]));}
+class StatusPill extends StatelessWidget{const StatusPill({super.key});@override Widget build(BuildContext context)=>Container(padding:const EdgeInsets.symmetric(horizontal:8,vertical:7),decoration:BoxDecoration(color:C.amber.withValues(alpha: .08),borderRadius:BorderRadius.circular(20),border:Border.all(color:C.amber.withValues(alpha: .2))),child:const Row(children:[Icon(Icons.cloud_off_rounded,size:11,color:C.amber),SizedBox(width:4),Text('AI OFF',style:TextStyle(fontSize:8,color:C.amber,fontWeight:FontWeight.w800,letterSpacing:.7))]));}
 class LiveDot extends StatelessWidget{const LiveDot({super.key});@override Widget build(BuildContext context)=>Container(width:7,height:7,decoration:const BoxDecoration(color:C.amber,shape:BoxShape.circle));}
-class TinyTag extends StatelessWidget{const TinyTag(this.text,{super.key});final String text;@override Widget build(BuildContext context)=>Container(padding:const EdgeInsets.symmetric(horizontal:8,vertical:5),decoration:BoxDecoration(color:C.violet.withOpacity(.12),borderRadius:BorderRadius.circular(7),border:Border.all(color:C.violet.withOpacity(.25))),child:Text(text,style:const TextStyle(fontSize:7,color:Color(0xFFD4B0F2),fontWeight:FontWeight.w800,letterSpacing:.7)));}
+class TinyTag extends StatelessWidget{const TinyTag(this.text,{super.key});final String text;@override Widget build(BuildContext context)=>Container(padding:const EdgeInsets.symmetric(horizontal:8,vertical:5),decoration:BoxDecoration(color:C.violet.withValues(alpha: .12),borderRadius:BorderRadius.circular(7),border:Border.all(color:C.violet.withValues(alpha: .25))),child:Text(text,style:const TextStyle(fontSize:7,color:Color(0xFFD4B0F2),fontWeight:FontWeight.w800,letterSpacing:.7)));}
 class SectionHeading extends StatelessWidget{const SectionHeading(this.title,this.eyebrow,{super.key});final String title,eyebrow;@override Widget build(BuildContext context)=>Row(children:[Expanded(child:Text(title,style:const TextStyle(fontSize:15,fontWeight:FontWeight.w800))),Text(eyebrow,style:const TextStyle(fontSize:7,color:C.muted,letterSpacing:1.1,fontWeight:FontWeight.w800))]);}
-class QuickCard extends StatelessWidget{const QuickCard({super.key,required this.icon,required this.title,required this.desc,required this.color});final IconData icon;final String title,desc;final Color color;@override Widget build(BuildContext context)=>Container(padding:const EdgeInsets.all(12),decoration:BoxDecoration(color:C.surface,borderRadius:BorderRadius.circular(17),border:Border.all(color:C.border)),child:Column(crossAxisAlignment:CrossAxisAlignment.start,mainAxisAlignment:MainAxisAlignment.spaceBetween,children:[Container(width:33,height:33,decoration:BoxDecoration(color:color.withOpacity(.13),borderRadius:BorderRadius.circular(10)),child:Icon(icon,size:17,color:color)),Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(title,style:const TextStyle(fontWeight:FontWeight.w800,fontSize:11)),const SizedBox(height:3),Text(desc,style:const TextStyle(color:C.muted,fontSize:8))])])).animate().fadeIn(duration:450.ms).scale(begin:const Offset(.97,.97));}
+class QuickCard extends StatelessWidget{const QuickCard({super.key,required this.icon,required this.title,required this.desc,required this.color});final IconData icon;final String title,desc;final Color color;@override Widget build(BuildContext context)=>Container(padding:const EdgeInsets.all(12),decoration:BoxDecoration(color:C.surface,borderRadius:BorderRadius.circular(17),border:Border.all(color:C.border)),child:Column(crossAxisAlignment:CrossAxisAlignment.start,mainAxisAlignment:MainAxisAlignment.spaceBetween,children:[Container(width:33,height:33,decoration:BoxDecoration(color:color.withValues(alpha: .13),borderRadius:BorderRadius.circular(10)),child:Icon(icon,size:17,color:color)),Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(title,style:const TextStyle(fontWeight:FontWeight.w800,fontSize:11)),const SizedBox(height:3),Text(desc,style:const TextStyle(color:C.muted,fontSize:8))])])).animate().fadeIn(duration:450.ms).scale(begin:const Offset(.97,.97));}
 class MetricCard extends StatelessWidget{const MetricCard({super.key,required this.icon,required this.label,required this.value,required this.hint,this.warning=false});final IconData icon;final String label,value,hint;final bool warning;@override Widget build(BuildContext context)=>Container(padding:const EdgeInsets.all(12),decoration:BoxDecoration(color:C.surface,borderRadius:BorderRadius.circular(16),border:Border.all(color:C.border)),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Icon(icon,size:17,color:warning?C.amber:const Color(0xFFBD83F5)),const SizedBox(height:9),Text(label,style:const TextStyle(color:C.muted,fontSize:9)),const SizedBox(height:3),Text(value,style:TextStyle(fontSize:13,fontWeight:FontWeight.w800,color:warning?C.amber:C.white)),const SizedBox(height:3),Text(hint,style:const TextStyle(color:C.muted,fontSize:8))]));}
-class WorkspaceBanner extends StatelessWidget{const WorkspaceBanner({super.key,required this.icon,required this.title,required this.subtitle});final IconData icon;final String title,subtitle;@override Widget build(BuildContext context)=>Container(padding:const EdgeInsets.all(13),decoration:BoxDecoration(color:C.surface,borderRadius:BorderRadius.circular(15),border:Border.all(color:C.border)),child:Row(children:[Container(width:39,height:39,decoration:BoxDecoration(color:C.deep.withOpacity(.3),borderRadius:BorderRadius.circular(11)),child:Icon(icon,color:const Color(0xFFD4AEFF))),const SizedBox(width:11),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(title,style:const TextStyle(fontWeight:FontWeight.w800,fontSize:11)),const SizedBox(height:3),Text(subtitle,style:const TextStyle(color:C.muted,fontSize:9))])),const Icon(Icons.arrow_forward_ios_rounded,size:12,color:C.muted)]));}
-class NoticeCard extends StatelessWidget{const NoticeCard({super.key,required this.text});final String text;@override Widget build(BuildContext context)=>Container(width:double.infinity,padding:const EdgeInsets.all(12),decoration:BoxDecoration(color:C.amber.withOpacity(.07),borderRadius:BorderRadius.circular(13),border:Border.all(color:C.amber.withOpacity(.2))),child:Row(crossAxisAlignment:CrossAxisAlignment.start,children:[const Icon(Icons.info_outline_rounded,size:16,color:C.amber),const SizedBox(width:8),Expanded(child:Text(text,style:const TextStyle(color:Color(0xFFD4C5AF),fontSize:9,height:1.5)))]));}
+class WorkspaceBanner extends StatelessWidget{const WorkspaceBanner({super.key,required this.icon,required this.title,required this.subtitle});final IconData icon;final String title,subtitle;@override Widget build(BuildContext context)=>Container(padding:const EdgeInsets.all(13),decoration:BoxDecoration(color:C.surface,borderRadius:BorderRadius.circular(15),border:Border.all(color:C.border)),child:Row(children:[Container(width:39,height:39,decoration:BoxDecoration(color:C.deep.withValues(alpha: .3),borderRadius:BorderRadius.circular(11)),child:Icon(icon,color:const Color(0xFFD4AEFF))),const SizedBox(width:11),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(title,style:const TextStyle(fontWeight:FontWeight.w800,fontSize:11)),const SizedBox(height:3),Text(subtitle,style:const TextStyle(color:C.muted,fontSize:9))])),const Icon(Icons.arrow_forward_ios_rounded,size:12,color:C.muted)]));}
+class NoticeCard extends StatelessWidget{const NoticeCard({super.key,required this.text});final String text;@override Widget build(BuildContext context)=>Container(width:double.infinity,padding:const EdgeInsets.all(12),decoration:BoxDecoration(color:C.amber.withValues(alpha: .07),borderRadius:BorderRadius.circular(13),border:Border.all(color:C.amber.withValues(alpha: .2))),child:Row(crossAxisAlignment:CrossAxisAlignment.start,children:[const Icon(Icons.info_outline_rounded,size:16,color:C.amber),const SizedBox(width:8),Expanded(child:Text(text,style:const TextStyle(color:Color(0xFFD4C5AF),fontSize:9,height:1.5)))]));}
 class FeatureRow extends StatelessWidget{const FeatureRow({super.key,required this.icon,required this.title,required this.desc});final IconData icon;final String title,desc;@override Widget build(BuildContext context)=>Container(margin:const EdgeInsets.only(bottom:8),padding:const EdgeInsets.all(12),decoration:BoxDecoration(color:C.surface,borderRadius:BorderRadius.circular(13),border:Border.all(color:C.border)),child:Row(children:[Icon(icon,color:const Color(0xFFC08AF3),size:18),const SizedBox(width:10),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(title,style:const TextStyle(fontSize:11,fontWeight:FontWeight.w700)),const SizedBox(height:3),Text(desc,style:const TextStyle(color:C.muted,fontSize:9))]))]));}
 void toast(BuildContext context,String message)=>ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(message)));
