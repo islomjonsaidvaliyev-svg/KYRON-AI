@@ -49,6 +49,13 @@ class LocalTaskStore {
         _key,
         tasks.map((task) => jsonEncode(task.toJson())).toList(),
       );
+
+  Future<void> addTask(String title) async {
+    final clean = title.trim();
+    if (clean.isEmpty) return;
+    final tasks = await load();
+    await save(<LocalTask>[...tasks, LocalTask(title: clean, done: false)]);
+  }
 }
 
 class OfflineToolsScreen extends StatefulWidget {
