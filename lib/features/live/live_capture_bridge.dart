@@ -6,6 +6,7 @@ class LiveCaptureBridge {
 
   static const MethodChannel _channel = MethodChannel('kyron/live_capture');
   static final ValueNotifier<bool> isActive = ValueNotifier<bool>(false);
+  static final ValueNotifier<bool> overlayEnabled = ValueNotifier<bool>(false);
 
   static bool get isSupported => !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
 
@@ -72,23 +73,45 @@ class LiveCaptureBridge {
     }
   }
 
+  static Future<bool> refreshOverlayStatus() async {
+    if (!isSupported) return false;
+    try {
+      final active = await _channel.invokeMethod<bool>('getOverlayStatus') ?? false;
+      overlayEnabled.value = active;
+      return active;
+    } on PlatformException {
+      overlayEnabled.value = false;
+      return false;
+    } on MissingPluginException {
+      overlayEnabled.value = false;
+      return false;
+    }
+  }
+
   static Future<bool> startIslandOverlay() async {
     if (!isSupported) return false;
     try {
-      return await _channel.invokeMethod<bool>('startIslandOverlay') ?? false;
+      final started = await _channel.invokeMethod<bool>('startIslandOverlay') ?? false;
+      overlayEnabled.value = started;
+      return started;
     } on PlatformException {
       return false;
     }
   }
 
   static Future<void> stopIslandOverlay() async {
-    if (!isSupported) return;
+    if (!isSupported) {
+      overlayEnabled.value = false;
+      return;
+    }
     try {
       await _channel.invokeMethod<bool>('stopIslandOverlay');
     } on PlatformException {
       // The overlay may already be closed.
     } on MissingPluginException {
       // Non-Android builds do not have the native overlay service.
+    } finally {
+      overlayEnabled.value = false;
     }
   }
 
