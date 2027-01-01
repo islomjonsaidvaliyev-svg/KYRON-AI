@@ -1,165 +1,117 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 
 import '../../core/theme/kyron_colors.dart';
+import 'live_capture_bridge.dart';
 
-class LiveMonitorScreen extends StatelessWidget {
+class LiveMonitorScreen extends StatefulWidget {
   const LiveMonitorScreen({super.key});
 
   @override
-  Widget build(BuildContext context) => ListView(
-        padding: const EdgeInsets.all(17),
-        children: [
-          const Text(
-            'Live Monitor',
-            style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900),
-          ),
-          const SizedBox(height: 6),
-          const Text(
-            'KYRON faoliyati va ekran yordamchisi holati.',
-            style: TextStyle(color: C.muted, fontSize: 11),
-          ),
-          const SizedBox(height: 16),
-          Container(
-            height: 190,
-            decoration: BoxDecoration(
-              color: const Color(0xFF100D15),
-              borderRadius: BorderRadius.circular(22),
-              border: Border.all(color: C.violet.withValues(alpha: .35)),
-            ),
-            child: const Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    Icons.screen_share_outlined,
-                    size: 38,
-                    color: Color(0xFFD5B5F5),
-                  ),
-                  SizedBox(height: 12),
-                  Text(
-                    'SCREEN SESSION OFF',
-                    style: TextStyle(
-                      fontSize: 10,
-                      letterSpacing: 1.5,
-                      fontWeight: FontWeight.w900,
-                    ),
-                  ),
-                  SizedBox(height: 5),
-                  Text(
-                    'Ekran oqimi boshlanmagan',
-                    style: TextStyle(color: C.muted, fontSize: 9),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(height: 14),
-          Container(
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: C.surface,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: C.border),
-            ),
-            child: const Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Ekran yordamchisi',
-                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800),
-                ),
-                SizedBox(height: 7),
-                Text(
-                  'Maqsad: foydalanuvchi “Ekranni ulash” tugmasini bosganda Android’ning rasmiy screen-capture tasdiqlash oynasi chiqadi. Ruxsat berilgandan keyingina KYRON ekran oqimini ko‘radi, foydalanuvchi istalgan payt Stop bilan tugatadi.',
-                  style: TextStyle(color: C.muted, fontSize: 10, height: 1.55),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 10),
-          const _MonitorRequirement(
-            icon: Icons.verified_user_outlined,
-            title: 'Har safar aniq ruxsat',
-            detail: 'Yashirin yoki ruxsatsiz ekran kuzatuvi bo‘lmaydi.',
-          ),
-          const _MonitorRequirement(
-            icon: Icons.notifications_active_outlined,
-            title: 'Doimiy foreground indikator',
-            detail: 'Faol sessiyada Android ko‘rsatadigan xizmat bildirishnomasi bo‘ladi.',
-          ),
-          const _MonitorRequirement(
-            icon: Icons.stop_circle_outlined,
-            title: 'Darhol to‘xtatish',
-            detail: 'Ilova ichidagi Stop va Android tizimining screen-share nazorati sessiyani tugatadi.',
-          ),
-          const SizedBox(height: 13),
-          const _MonitorNotice(),
-        ],
-      );
+  State<LiveMonitorScreen> createState() => _LiveMonitorScreenState();
 }
 
-class _MonitorRequirement extends StatelessWidget {
-  const _MonitorRequirement({
-    required this.icon,
-    required this.title,
-    required this.detail,
-  });
-
-  final IconData icon;
-  final String title;
-  final String detail;
+class _LiveMonitorScreenState extends State<LiveMonitorScreen> {
+  Uint8List? _frame;
+  bool _busy = false;
+  String? _message;
 
   @override
-  Widget build(BuildContext context) => Container(
-        margin: const EdgeInsets.only(bottom: 8),
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: C.surface,
-          borderRadius: BorderRadius.circular(13),
-          border: Border.all(color: C.border),
-        ),
-        child: Row(
+  void initState() {
+    super.initState();
+    LiveCaptureBridge.refreshStatus();
+  }
+
+  Future<void> _toggleCapture(bool active) async {
+    if (_busy) return;
+    setState(() { _busy = true; _message = null; });
+    try {
+      if (active) {
+        await LiveCaptureBridge.stop();
+        if (mounted) setState(() => _frame = null);
+      } else {
+        final started = await LiveCaptureBridge.start();
+        if (!started && mounted) {
+          setState(() => _message = 'Ruxsat berilmadi yoki sessiya boshlanmadi.');
+        }
+      }
+    } catch (error) {
+      if (mounted) setState(() => _message = 'Ekran sessiyasini boshlashda xatolik: $error');
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _refreshFrame() async {
+    final frame = await LiveCaptureBridge.latestFrame();
+    if (mounted && frame != null) setState(() => _frame = frame);
+  }
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder<bool>(
+        valueListenable: LiveCaptureBridge.isActive,
+        builder: (context, active, _) => ListView(
+          padding: const EdgeInsets.all(17),
           children: [
-            Icon(icon, color: const Color(0xFFD4B0F2), size: 18),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: const TextStyle(
-                      fontSize: 10,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                  const SizedBox(height: 3),
-                  Text(
-                    detail,
-                    style: const TextStyle(color: C.muted, fontSize: 9),
-                  ),
-                ],
+            const Text('Live Monitor', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900)),
+            const SizedBox(height: 6),
+            const Text('Android ekran sessiyasi — faqat siz ruxsat berganingizda.', style: TextStyle(color: C.muted, fontSize: 11)),
+            const SizedBox(height: 16),
+            Container(
+              height: 230,
+              clipBehavior: Clip.antiAlias,
+              decoration: BoxDecoration(
+                color: const Color(0xFF100D15),
+                borderRadius: BorderRadius.circular(22),
+                border: Border.all(color: active ? const Color(0xFF68D6A4) : C.violet.withValues(alpha: .35)),
               ),
+              child: _frame != null
+                  ? Image.memory(_frame!, fit: BoxFit.contain, gaplessPlayback: true)
+                  : Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
+                      Icon(active ? Icons.screen_share_rounded : Icons.screen_share_outlined, size: 38, color: const Color(0xFFD5B5F5)),
+                      const SizedBox(height: 12),
+                      Text(active ? 'SCREEN SESSION ACTIVE' : 'SCREEN SESSION OFF', style: const TextStyle(fontSize: 10, letterSpacing: 1.5, fontWeight: FontWeight.w900)),
+                      const SizedBox(height: 5),
+                      Text(active ? 'Ekran oqimi ishga tushdi' : 'Ekran oqimi boshlanmagan', style: const TextStyle(color: C.muted, fontSize: 9)),
+                    ])),
             ),
+            const SizedBox(height: 12),
+            Row(children: [
+              Expanded(child: FilledButton.icon(
+                onPressed: _busy ? null : () => _toggleCapture(active),
+                icon: Icon(active ? Icons.stop_rounded : Icons.screen_share_rounded),
+                label: Text(_busy ? 'Kutilmoqda…' : active ? 'Sessiyani to‘xtatish' : 'Ekranni ulash'),
+                style: FilledButton.styleFrom(backgroundColor: active ? const Color(0xFF8B343F) : C.violet, foregroundColor: Colors.white, padding: const EdgeInsets.symmetric(vertical: 14)),
+              )),
+              if (active) ...[
+                const SizedBox(width: 8),
+                IconButton.filledTonal(onPressed: _refreshFrame, icon: const Icon(Icons.refresh_rounded), tooltip: 'Oxirgi kadrni olish'),
+              ],
+            ]),
+            if (_message != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text(_message!, style: const TextStyle(color: C.amber, fontSize: 10))),
+            const SizedBox(height: 14),
+            _requirement(Icons.verified_user_outlined, 'Android ruxsati', 'Har bir yangi ekran sessiyasi uchun Android tasdiqlash oynasi chiqadi.'),
+            _requirement(Icons.notifications_active_outlined, 'Doimiy bildirishnoma', 'Sessiya davomida KYRON foreground service bildirishnomasi ko‘rinadi; unda STOP mavjud.'),
+            _requirement(Icons.lock_outline_rounded, 'Kadrlar maxfiyligi', 'Kadrlar faqat qurilma xotirasida vaqtincha ushlanadi va sessiya tugaganda tozalanadi.'),
+            const SizedBox(height: 10),
+            const Text('Eslatma: bu modul ekranning kadrini qurilmada ko‘rsatadi. AI orqali tushuntirish yoki bosish/yozish avtomatizatsiyasi alohida ruxsatli bosqich sifatida ulanadi.', style: TextStyle(color: C.muted, fontSize: 10, height: 1.5)),
           ],
         ),
       );
-}
 
-class _MonitorNotice extends StatelessWidget {
-  const _MonitorNotice();
-
-  @override
-  Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.all(13),
-        decoration: BoxDecoration(
-          color: C.amber.withValues(alpha: .07),
-          borderRadius: BorderRadius.circular(13),
-          border: Border.all(color: C.amber.withValues(alpha: .22)),
-        ),
-        child: const Text(
-          'Hozirgi repository’da Android native platform papkasi mavjud emas. Shu sababli bu ekran ruxsat oqimi va xavfsizlik talablarini ko‘rsatadi, lekin hali haqiqiy screen capture boshlamaydi. Native Android modul qo‘shilib, qurilmada tekshirilgandan keyingina bu funksiya faol deb belgilanadi.',
-          style: TextStyle(color: Color(0xFFD4C5AF), fontSize: 9, height: 1.55),
-        ),
+  Widget _requirement(IconData icon, String title, String detail) => Container(
+        margin: const EdgeInsets.only(bottom: 8),
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(color: C.surface, borderRadius: BorderRadius.circular(13), border: Border.all(color: C.border)),
+        child: Row(children: [
+          Icon(icon, color: const Color(0xFFD4B0F2), size: 18),
+          const SizedBox(width: 10),
+          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(title, style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w800)),
+            const SizedBox(height: 3),
+            Text(detail, style: const TextStyle(color: C.muted, fontSize: 9)),
+          ])),
+        ]),
       );
 }
