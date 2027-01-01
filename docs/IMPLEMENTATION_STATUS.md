@@ -11,17 +11,21 @@
 - [x] All 34 product sections represented in navigation
 - [x] Custom animated AI Core orb
 - [x] Dashboard overview and quick-action cards
-- [x] API onboarding prototype with credential safety warning
+- [x] API Manager status screen (external connections disabled)
 - [x] Flutter Animate integration
 
-## Stage 3 — Chat workspace foundation
+## Stage 3 — Chat workspace and local history
 - [x] Dedicated chat screen separated from the application shell
 - [x] Empty state with task starter prompts
 - [x] User message composition and in-session display
 - [x] Message timestamps, selectable text and copy action
 - [x] Clear-conversation confirmation
-- [x] Explicit provider-not-connected state; no fabricated AI answer
-- [x] Chat widget regression test added
+- [x] Local history repository using SharedPreferencesAsync
+- [x] Restore saved messages after reopening the chat
+- [x] Corrupt history records are skipped without discarding valid records
+- [x] History bounded to the latest 300 messages
+- [x] No fabricated AI answer when cloud AI is disabled
+- [x] Widget tests for local message save and history restore
 
 ## Stage 4 — Motion system foundation
 - [x] Shared motion tokens and easing curves
@@ -33,23 +37,26 @@
 - [x] Orb repaint isolation
 - [x] State-driven orb modes: Idle, Listening, Thinking and Responding (visual component; live state wiring remains pending)
 - [x] Motion system documented in docs/MOTION_SYSTEM.md
-- [x] Quick-action navigation regression test added
 - [ ] Profile-mode performance validation on a physical Android device
 - [ ] Connect orb modes to real voice/chat lifecycle events
 
-## Stage 5 — Real functionality (not yet implemented)
-- [ ] Persistent chat history and search
-- [ ] Encrypted API credential storage and provider adapters
+## Stage 5 — External AI provider integration
+- [ ] Provider-independent adapter contract
+- [ ] Provider eligibility and terms review before any connection is enabled
+- [ ] Secure credential handling and provider-specific security review
 - [ ] Real cloud chat, streaming, cancellation and quota controls
 - [ ] Agent orchestration and per-agent permissions
-- [ ] SQLite persistence and user-approved memory
+
+## Stage 6 — Remaining product modules
+- [ ] SQLite-backed multi-conversation history, folders and search
+- [ ] User-approved memory and knowledge base
 - [ ] Workflow engine with approval gates
 - [ ] File, browser, Telegram and Android integrations
-- [ ] Voice, image, video and audio provider integrations
+- [ ] Voice, image, video and audio integrations
 - [ ] Security audit, integration tests and signed APK
 
 ## Verification status
-A previous CI run failed in the widget test due to test-view API incompatibilities. The test was simplified and additional chat/quick-action interaction coverage was added. The latest code has not yet been confirmed by a successful GitHub Actions run. Physical-device frame pacing has not been measured; no 60 FPS guarantee is claimed.
+Widget tests have been added for local chat save and restore, but the latest GitHub Actions run has not yet been confirmed. Physical-device frame pacing has not been measured; no 60 FPS guarantee is claimed.
 
 ## Truthful status
-KYRON currently has a navigable Flutter shell, a dedicated local chat-interface foundation, and an initial reusable motion system. Chat messages are only held in memory for the current screen session; no real AI provider is connected and no assistant inference is performed. Most of the 34 sections remain module shells. The API onboarding screen is a prototype and must not be used to enter real secrets. No production backend, Android device-control service or signed APK has been delivered yet.
+KYRON currently has a navigable Flutter shell, an initial reusable motion system, and a chat interface with local message persistence. Chat history uses simple app preferences and is not intended for secrets or sensitive records. No external AI provider is connected, no assistant inference is performed, most of the 34 sections remain module shells, and no signed APK has been delivered. The repository still requires a successful CI run and physical Android validation.
