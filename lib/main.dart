@@ -63,15 +63,17 @@ class KyronApp extends StatelessWidget {
 class KyronShell extends StatefulWidget { const KyronShell({super.key}); @override State<KyronShell> createState()=>_KyronShellState(); }
 class _KyronShellState extends State<KyronShell> {
  int selected=0; bool expanded=false;
+ final scaffoldKey=GlobalKey<ScaffoldState>();
  void go(int i)=>setState(()=>selected=i);
  @override Widget build(BuildContext context) {
   final wide=MediaQuery.sizeOf(context).width>760;
   return Scaffold(
+   key:scaffoldKey,
    drawer:wide?null:Drawer(backgroundColor:C.surface,child:SafeArea(child:SideMenu(selected:selected,onSelect:(i){go(i);Navigator.pop(context);}))),
    body:SafeArea(child:Row(children:[
     if(wide) AnimatedContainer(duration:280.ms,width:expanded?248:76,child:SideMenu(selected:selected,compact:!expanded,onSelect:go,onToggle:()=>setState(()=>expanded=!expanded))),
     Expanded(child:Column(children:[
-     TopBar(title:sections[selected].name,onMenu:()=>wide?setState(()=>expanded=!expanded):Scaffold.of(context).openDrawer(),onSettings:()=>go(22)),
+     TopBar(title:sections[selected].name,onMenu:()=>wide?setState(()=>expanded=!expanded):scaffoldKey.currentState?.openDrawer(),onSettings:()=>go(22)),
      Expanded(child:AnimatedSwitcher(duration:350.ms,transitionBuilder:(child,a)=>FadeTransition(opacity:a,child:SlideTransition(position:Tween(begin:const Offset(.025,0),end:Offset.zero).animate(a),child:child)),
       child:selected==0?const HomeScreen(key:ValueKey('home')):selected==1?const ChatScreen(key:ValueKey('chat')):(selected==18||selected==24)?ApiScreen(key:ValueKey(selected)):WorkspaceScreen(section:sections[selected],key:ValueKey(selected)))),
     ])),
