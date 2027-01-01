@@ -1,34 +1,34 @@
 # KYRON-AI
 
-A cloud-first, Android-focused personal AI Agent OS.
+An Android-focused personal Agent OS foundation, built with Flutter.
 
-> **Current status:** Stage 2 visual application shell. This is not yet a production AI assistant.
+> **Current status:** Navigable app shell, motion foundation and persistent local chat history. This is not yet a production AI assistant.
 
 ## Product direction
 - Android-first Flutter application.
-- Cloud-only AI inference; no local model runtime.
-- Uzbek-first interface with Uzbek Cyrillic, English, Russian and Turkish.
-- Multi-provider adapter architecture and Chief Agent orchestration.
+- Uzbek-first interface with Uzbek Cyrillic, English, Russian and Turkish planned.
+- Modular agent and provider architecture planned for eligible integrations.
 - Explicit approval before consequential or external actions.
-- Encrypted on-device credential storage planned; do not enter real API keys in the current prototype.
-- Free/open-source-first. Provider free quotas may be limited; unlimited free cloud inference is not guaranteed.
+- Local-first chat history; simple preferences storage is not intended for secrets.
+- Free/open-source-first. No paid billing is enabled.
 
 ## Included now
 - Responsive app shell with mobile drawer and wider-screen navigation rail.
 - 34-section navigation map.
 - Obsidian Violet theme and reusable glass-style components.
-- Animated custom AI Core orb.
-- Dashboard, chat composer shell, API onboarding prototype and module shells.
-- Flutter Animate motion effects.
+- Animated custom AI Core orb and shared motion tokens.
+- Dedicated chat screen with local message persistence and history restore.
+- Clear-history confirmation, copy action and bounded local history.
+- API Manager status screen; it accepts no API keys and sends no external AI requests.
 
 ## Not yet implemented
-Real provider authentication, cloud chat, agents, database persistence, voice, image/video/audio generation, workflow execution, Telegram, Android device control and APK release remain future stages. The API screen is a prototype and explicitly warns against entering secrets.
+Real provider authentication and inference, multi-conversation database, agents, voice, image/video/audio generation, workflow execution, Telegram, Android device control and APK release remain future stages. Cloud AI is currently disabled; the app does not fabricate assistant responses.
 
 ## Technology
 - Flutter / Dart — Android application
 - flutter_animate — UI motion
-- Python / FastAPI — optional future cloud orchestration
-- SQLite — future on-device metadata
+- shared_preferences — lightweight local chat history
+- SQLite — planned for richer multi-conversation data
 - GitHub Actions — automated checks
 
 ## Development
@@ -42,6 +42,6 @@ flutter run
 ```
 
 ## Security
-Never commit API keys, tokens, passwords or signing credentials. Require approval for external effects. Treat imported skills and external content as untrusted. Do not enable paid billing automatically.
+Never commit API keys, tokens, passwords or signing credentials. Do not put secrets in local chat history. External provider integrations must pass a separate eligibility, terms, privacy and security review before being enabled. Require approval for external effects. Treat imported skills and external content as untrusted. Do not enable paid billing automatically.
 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md) and [docs/IMPLEMENTATION_STATUS.md](docs/IMPLEMENTATION_STATUS.md).
