@@ -17,6 +17,7 @@ import android.os.Build
 import android.os.Handler
 import android.os.HandlerThread
 import android.os.IBinder
+import android.os.SystemClock
 import android.util.DisplayMetrics
 import android.view.WindowManager
 import androidx.core.app.NotificationCompat
@@ -32,6 +33,7 @@ class ScreenCaptureService : Service() {
     private var worker: HandlerThread? = null
     private var workerHandler: Handler? = null
     private val stopping = AtomicBoolean(false)
+    @Volatile private var lastFrameAtMs = 0L
 
     private val projectionCallback = object : MediaProjection.Callback() {
         override fun onStop() {
@@ -88,6 +90,12 @@ class ScreenCaptureService : Service() {
             imageReader = ImageReader.newInstance(width, height, android.graphics.PixelFormat.RGBA_8888, 2)
             imageReader?.setOnImageAvailableListener({ reader ->
                 val image = reader.acquireLatestImage() ?: return@setOnImageAvailableListener
+                val now = SystemClock.elapsedRealtime()
+                if (now - lastFrameAtMs < 750L) {
+                    image.close()
+                    return@setOnImageAvailableListener
+                }
+                lastFrameAtMs = now
                 try {
                     val plane = image.planes[0]
                     val pixelStride = plane.pixelStride
@@ -128,8 +136,10 @@ class ScreenCaptureService : Service() {
     }
 
     private fun buildNotification(): Notification {
-        val channel = NotificationChannel(CHANNEL_ID, "KYRON Live Screen", NotificationManager.IMPORTANCE_LOW)
-        getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
+        if (Build.VERSION.SDK_INT >= 26) {
+            val channel = NotificationChannel(CHANNEL_ID, "KYRON Live Screen", NotificationManager.IMPORTANCE_LOW)
+            getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
+        }
         val stopIntent = Intent(this, ScreenCaptureService::class.java).apply { action = ACTION_STOP }
         val stopPending = PendingIntent.getService(
             this, 41, stopIntent,
