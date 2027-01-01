@@ -1,0 +1,67 @@
+import 'dart:typed_data';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+
+class LiveCaptureBridge {
+  LiveCaptureBridge._();
+
+  static const MethodChannel _channel = MethodChannel('kyron/live_capture');
+  static final ValueNotifier<bool> isActive = ValueNotifier<bool>(false);
+
+  static bool get isSupported => !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+
+  static Future<bool> refreshStatus() async {
+    if (!isSupported) return false;
+    try {
+      final active = await _channel.invokeMethod<bool>('getStatus') ?? false;
+      isActive.value = active;
+      return active;
+    } on PlatformException {
+      isActive.value = false;
+      return false;
+    } on MissingPluginException {
+      isActive.value = false;
+      return false;
+    }
+  }
+
+  static Future<bool> start() async {
+    if (!isSupported) return false;
+    try {
+      final started = await _channel.invokeMethod<bool>('startCapture') ?? false;
+      isActive.value = started;
+      return started;
+    } on PlatformException {
+      await refreshStatus();
+      rethrow;
+    }
+  }
+
+  static Future<void> stop() async {
+    if (!isSupported) {
+      isActive.value = false;
+      return;
+    }
+    try {
+      await _channel.invokeMethod<bool>('stopCapture');
+    } on PlatformException {
+      // The platform may already have stopped the session.
+    } on MissingPluginException {
+      // Web and test environments have no native capture channel.
+    } finally {
+      isActive.value = false;
+    }
+  }
+
+  static Future<Uint8List?> latestFrame() async {
+    if (!isSupported) return null;
+    try {
+      return await _channel.invokeMethod<Uint8List>('getLatestFrame');
+    } on PlatformException {
+      return null;
+    } on MissingPluginException {
+      return null;
+    }
+  }
+}
