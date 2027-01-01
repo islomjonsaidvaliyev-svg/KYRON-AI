@@ -1,64 +1,47 @@
 # KYRON-AI
 
-A cloud-first, Android-focused personal AI agent workspace.
+A cloud-first, Android-focused personal AI Agent OS.
 
-> **Status:** Foundation stage — architecture and application shell are being established.
+> **Current status:** Stage 2 visual application shell. This is not yet a production AI assistant.
 
 ## Product direction
-
 - Android-first Flutter application.
-- Cloud-only AI inference; no local model runtime or offline inference.
-- Multi-provider API adapter architecture.
-- Uzbek-first interface with Uzbek Cyrillic, English, Russian, and Turkish support.
-- Multi-agent orchestration with a Chief Agent.
-- Explicit approval before consequential actions such as sending, publishing, deleting, deploying, or spending.
-- Encrypted on-device storage for provider credentials.
-- Free/open-source-first implementation. Provider free quotas may be limited; unlimited free cloud inference is not guaranteed.
+- Cloud-only AI inference; no local model runtime.
+- Uzbek-first interface with Uzbek Cyrillic, English, Russian and Turkish.
+- Multi-provider adapter architecture and Chief Agent orchestration.
+- Explicit approval before consequential or external actions.
+- Encrypted on-device credential storage planned; do not enter real API keys in the current prototype.
+- Free/open-source-first. Provider free quotas may be limited; unlimited free cloud inference is not guaranteed.
 
-## Planned capabilities
+## Included now
+- Responsive app shell with mobile drawer and wider-screen navigation rail.
+- 34-section navigation map.
+- Obsidian Violet theme and reusable glass-style components.
+- Animated custom AI Core orb.
+- Dashboard, chat composer shell, API onboarding prototype and module shells.
+- Flutter Animate motion effects.
 
-Home dashboard, AI Chat, Voice Studio, Agents Center, Agent City, Tools Center, Skills Library, Workflow Automation, Memory Center, Projects, Code Studio, Image Studio, Video Studio, Audio Studio, File Manager, Browser, Device Control, Telegram Center, API Manager, Database Manager, Analytics, Notifications, Settings, Security Center, AI Model Hub, Prompt Studio, Knowledge Base, Task Manager, App Integrations, Live Monitor, Backup & Restore, Extensions Market, Activity Logs, and Help Center.
+## Not yet implemented
+Real provider authentication, cloud chat, agents, database persistence, voice, image/video/audio generation, workflow execution, Telegram, Android device control and APK release remain future stages. The API screen is a prototype and explicitly warns against entering secrets.
 
-## Technology direction
-
+## Technology
 - Flutter / Dart — Android application
-- Python / FastAPI — optional cloud orchestration service
-- SQLite — on-device structured metadata
-- GitHub Actions — automated Android build checks
-
-The backend is not yet deployed. API keys must never be committed to this repository.
+- flutter_animate — UI motion
+- Python / FastAPI — optional future cloud orchestration
+- SQLite — future on-device metadata
+- GitHub Actions — automated checks
 
 ## Development
-
-Install Flutter using the official instructions: https://docs.flutter.dev/get-started/install
-
-Then run:
-
+Install Flutter using https://docs.flutter.dev/get-started/install, then run:
 ```bash
 flutter pub get
+dart format lib test
 flutter analyze
 flutter test
 flutter run
 ```
 
-## Security principles
+## Security
+Never commit API keys, tokens, passwords or signing credentials. Require approval for external effects. Treat imported skills and external content as untrusted. Do not enable paid billing automatically.
 
-1. Never commit API keys, tokens, passwords, or signing credentials.
-2. Keep secrets in encrypted device storage.
-3. Require user confirmation for consequential operations.
-4. Treat imported skills, tools, and external content as untrusted until reviewed.
-5. Keep an auditable activity log.
-
-## Project stages
-
-- [x] Create public repository and project foundation.
-- [ ] Build the Flutter application shell and design system.
-- [ ] Implement secure API onboarding and provider adapters.
-- [ ] Implement chat, agent orchestration, and memory.
-- [ ] Add voice, creative studios, tools, and workflows.
-- [ ] Add permission-gated Android integrations.
-- [ ] Run tests and produce a signed release build.
-
-## License
-
-MIT. See [LICENSE](LICENSE).
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md) and [docs/IMPLEMENTATION_STATUS.md](docs/IMPLEMENTATION_STATUS.md).
