@@ -14,6 +14,9 @@ import android.widget.TextView
 import android.content.Context
 
 class IslandOverlayService : Service() {
+    companion object {
+        @Volatile var isRunning: Boolean = false
+    }
     private var windowManager: WindowManager? = null
     private var islandView: View? = null
     private var params: WindowManager.LayoutParams? = null
@@ -101,6 +104,7 @@ class IslandOverlayService : Service() {
             windowManager?.addView(capsule, layout)
             islandView = capsule
             params = layout
+            isRunning = true
         } catch (_: Exception) {
             stopSelf()
         }
@@ -112,6 +116,7 @@ class IslandOverlayService : Service() {
         } catch (_: Exception) {
         }
         islandView = null
+        isRunning = false
         params = null
         windowManager = null
         super.onDestroy()
