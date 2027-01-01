@@ -9,6 +9,8 @@ import 'features/home/kyron_core_orb.dart';
 import 'features/onboarding/first_run_gate.dart';
 import 'features/voice/voice_studio_screen.dart';
 import 'features/tools/offline_tools_screen.dart';
+import 'features/live/kyron_live_island.dart';
+import 'features/live/live_monitor_screen.dart';
 
 void main() { WidgetsFlutterBinding.ensureInitialized(); runApp(const KyronApp()); }
 
@@ -79,14 +81,24 @@ class _KyronShellState extends State<KyronShell> {
   return Scaffold(
    key:scaffoldKey,
    drawer:wide?null:Drawer(backgroundColor:C.surface,child:SafeArea(child:SideMenu(selected:selected,onSelect:(i){go(i);Navigator.pop(context);}))),
-   body:SafeArea(child:Row(children:[
+   body:Stack(alignment:Alignment.bottomRight,children:[SafeArea(child:Row(children:[
     if(wide) AnimatedContainer(duration:KyronMotion.duration(context,KyronMotion.standard),curve:KyronMotion.emphasizedCurve,width:expanded?248:76,child:SideMenu(selected:selected,compact:!expanded,onSelect:go,onToggle:()=>setState(()=>expanded=!expanded))),
     Expanded(child:Column(children:[
      TopBar(title:sections[selected].name,onMenu:()=>wide?setState(()=>expanded=!expanded):scaffoldKey.currentState?.openDrawer(),onSettings:()=>go(22)),
      Expanded(child:AnimatedSwitcher(duration:KyronMotion.duration(context,KyronMotion.standard),transitionBuilder:(child,a){final curved=CurvedAnimation(parent:a,curve:KyronMotion.enterCurve);return FadeTransition(opacity:curved,child:SlideTransition(position:Tween(begin:const Offset(.018,0),end:Offset.zero).animate(curved),child:child));},
-      child:selected==0?HomeScreen(key:const ValueKey('home'),onNavigate:go):selected==1?ChatScreen(key:const ValueKey('chat'),onConnectProvider:(){Navigator.push(context,MaterialPageRoute(builder:(_)=>const ApiStandalonePage()));}):selected==2?VoiceStudioScreen(key:const ValueKey('voice-studio'),onNavigate:go):(selected==5||selected==27)?const OfflineToolsScreen(key:ValueKey('offline-tools')):(selected==18||selected==24)?ApiScreen(key:ValueKey(selected)):WorkspaceScreen(section:sections[selected],key:ValueKey(selected)))),
+      child:selected==0?HomeScreen(key:const ValueKey('home'),onNavigate:go):selected==1?ChatScreen(key:const ValueKey('chat'),onConnectProvider:(){Navigator.push(context,MaterialPageRoute(builder:(_)=>const ApiStandalonePage()));}):selected==2?VoiceStudioScreen(key:const ValueKey('voice-studio'),onNavigate:go):(selected==5||selected==27)?const OfflineToolsScreen(key:ValueKey('offline-tools')):selected==29?const LiveMonitorScreen(key:ValueKey('live-monitor')):(selected==18||selected==24)?ApiScreen(key:ValueKey(selected)):WorkspaceScreen(section:sections[selected],key:ValueKey(selected)))),
     ])),
    ])),
+    Positioned(
+     right:12,
+     bottom:12,
+     child:KyronLiveIsland(
+      onOpenVoice:()=>go(2),
+      onOpenChat:()=>go(1),
+      onOpenMonitor:()=>go(29),
+     ),
+    ),
+   ]),
    bottomNavigationBar:wide?null:NavigationBar(height:67,backgroundColor:C.surface,indicatorColor:C.deep.withValues(alpha: .6),
     selectedIndex:selected==0?0:selected==1?1:selected==3?2:3,onDestinationSelected:(i)=>go([0,1,3,5][i]),
     destinations:const [NavigationDestination(icon:Icon(Icons.grid_view_rounded),label:'Home'),NavigationDestination(icon:Icon(Icons.forum_outlined),label:'Chat'),NavigationDestination(icon:Icon(Icons.hub_outlined),label:'Agents'),NavigationDestination(icon:Icon(Icons.widgets_outlined),label:'Tools')]),
