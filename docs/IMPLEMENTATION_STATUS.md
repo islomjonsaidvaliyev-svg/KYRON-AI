@@ -58,8 +58,9 @@ KYRON has a Flutter UI shell, animated core, local chat history, optional first-
 - [x] Temporary latest-frame JPEG capture and Flutter MethodChannel bridge
 - [x] Live Monitor start/stop controls and periodic frame preview
 - [x] Optional system-wide draggable Live Island overlay with user-granted overlay permission
+- [x] Android validated-internet status channel and app-wide connectivity indicator
 - [ ] AI vision interpretation, OCR and user-approved accessibility actions
 - [ ] Device-side validation of capture, overlay permission, battery use and Android-version behavior
 
 ## Live interaction limitations
-KYRON now contains native Android source for a user-consented MediaProjection session, an ongoing notification with STOP, an on-demand latest-frame channel, and an optional draggable overlay capsule. The Android scaffold is generated in CI and the Kotlin sources are copied into it. These changes are not yet confirmed by a successful CI run or physical-device test. The screen preview is local-only; frames are not uploaded. AI visual understanding and accessibility-based tap/type actions are not implemented yet. OpenAI Skydive is a ChatGPT desktop feature, not an Android SDK, so KYRON implements an independent Android-compatible approach.
+KYRON now contains native Android source for a user-consented MediaProjection session, an ongoing notification with STOP, an on-demand latest-frame channel, and an optional draggable overlay capsule. The Android scaffold is generated in CI and the Kotlin sources are copied into it. These changes are not yet confirmed by a successful CI run or physical-device test. The screen preview is local-only; frames are not uploaded. Network status now uses Android's validated-network capability (not just Wi-Fi/cellular presence) and refreshes after app resume plus periodic checks. AI visual understanding and accessibility-based tap/type actions are not implemented yet. OpenAI Skydive is a ChatGPT desktop feature, not an Android SDK, so KYRON implements an independent Android-compatible approach.
