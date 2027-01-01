@@ -21,6 +21,7 @@ class _VoiceStudioScreenState extends State<VoiceStudioScreen> {
   List<stt.LocaleName> _speechLocales = <stt.LocaleName>[];
   List<String> _ttsLanguages = <String>[];
   String? _selectedLocale;
+  String? _selectedTtsLanguage;
   bool _speechReady = false;
   bool _listening = false;
   bool _offlineOnly = true;
@@ -68,6 +69,7 @@ class _VoiceStudioScreenState extends State<VoiceStudioScreen> {
       final ttsVoices = (voices as List<dynamic>)
           .whereType<Map>()
           .map((voice) => Map<String, dynamic>.from(voice))
+          .where((voice) => voice['networkConnectionRequired'] != true)
           .toList(growable: false);
       setState(() {
         _speechReady = ready;
@@ -75,6 +77,9 @@ class _VoiceStudioScreenState extends State<VoiceStudioScreen> {
         _ttsLanguages = ttsLanguages;
         _ttsVoices = ttsVoices;
         _selectedVoiceIndex = ttsVoices.isEmpty ? null : 0;
+        _selectedTtsLanguage = ttsLanguages.contains('uz-UZ')
+            ? 'uz-UZ'
+            : (ttsLanguages.isNotEmpty ? ttsLanguages.first : null);
         _selectedLocale = locales.any((locale) => locale.localeId == 'uz-UZ')
             ? 'uz-UZ'
             : locales.any((locale) => locale.localeId == 'en-US')
@@ -193,8 +198,8 @@ class _VoiceStudioScreenState extends State<VoiceStudioScreen> {
     final value = _text.text.trim();
     if (value.isEmpty) return;
     try {
-      if (_selectedLocale != null) {
-        await _tts.setLanguage(_selectedLocale!);
+      if (_selectedTtsLanguage != null) {
+        await _tts.setLanguage(_selectedTtsLanguage!);
       }
       await _tts.setSpeechRate(_rate);
       await _tts.setPitch(_pitch);
@@ -333,9 +338,7 @@ class _VoiceStudioScreenState extends State<VoiceStudioScreen> {
               if (_ttsLanguages.isNotEmpty) ...[
                 const SizedBox(height: 8),
                 DropdownButtonFormField<String>(
-                  value: _ttsLanguages.contains(_selectedLocale)
-                      ? _selectedLocale
-                      : null,
+                  value: _selectedTtsLanguage,
                   isExpanded: true,
                   items: _ttsLanguages
                       .map((language) => DropdownMenuItem<String>(
@@ -343,7 +346,7 @@ class _VoiceStudioScreenState extends State<VoiceStudioScreen> {
                             child: Text('TTS: $language'),
                           ))
                       .toList(growable: false),
-                  onChanged: (value) => setState(() => _selectedLocale = value),
+                  onChanged: (value) => setState(() => _selectedTtsLanguage = value),
                   decoration: const InputDecoration(
                     labelText: 'Ovoz tili',
                     border: OutlineInputBorder(),
@@ -424,7 +427,7 @@ class _VoiceStudioScreenState extends State<VoiceStudioScreen> {
                 ],
               ),
               Text(
-                'TTS tillari: ${_ttsLanguages.length}. Qurilma engine’i qo‘llagan tillargina ishlaydi.',
+                'TTS tillari: ${_ttsLanguages.length}; mahalliy ovoz profillari: ${_ttsVoices.length}. Faqat qurilmadagi mavjud offline ovozlar ro‘yxatga kiritiladi.',
                 style: const TextStyle(color: C.muted, fontSize: 9),
               ),
             ],
