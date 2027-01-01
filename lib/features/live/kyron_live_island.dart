@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
@@ -28,9 +30,20 @@ class _KyronLiveIslandState extends State<KyronLiveIsland>
   )..repeat(reverse: true);
 
   bool _expanded = false;
+  Timer? _statusTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    LiveCaptureBridge.refreshStatus();
+    _statusTimer = Timer.periodic(const Duration(seconds: 2), (_) {
+      LiveCaptureBridge.refreshStatus();
+    });
+  }
 
   @override
   void dispose() {
+    _statusTimer?.cancel();
     _pulse.dispose();
     super.dispose();
   }
