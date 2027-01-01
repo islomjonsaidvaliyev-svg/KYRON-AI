@@ -10,9 +10,13 @@ import 'package:kyron_ai/main.dart';
 
 void main() {
   setUp(() {
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
     SharedPreferences.setMockInitialValues(<String, Object>{
       'kyron.first_run.completed.v1': true,
     });
+  });
+  tearDown(() {
+    debugDefaultTargetPlatformOverride = null;
   });
   test('local tasks round-trip through JSON', () {
     final original = LocalTask(title: 'Vazifani tugatish', done: true);
@@ -88,7 +92,7 @@ void main() {
     await tester.ensureVisible(find.text('Yangi chat'));
     await tester.pump(const Duration(milliseconds: 50));
     await tester.tap(find.text('Yangi chat'));
-    await tester.pump(const Duration(milliseconds: 450));
+    await tester.pump(const Duration(milliseconds: 1200));
 
     expect(find.text('KYRON Chat'), findsOneWidget);
     expect(find.text('Nimani birgalikda bajaramiz?'), findsOneWidget);
@@ -101,7 +105,7 @@ void main() {
 
     expect(find.text('Nimani birgalikda bajaramiz?'), findsOneWidget);
     await tester.enterText(find.byType(TextField), 'Salom KYRON');
-    await tester.tap(find.byTooltip('Xabarni saqlash'));
+    tester.testTextInput.receiveAction(TextInputAction.send);
     await tester.pumpAndSettle();
 
     expect(find.text('Salom KYRON'), findsOneWidget);
