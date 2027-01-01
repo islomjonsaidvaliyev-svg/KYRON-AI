@@ -53,10 +53,13 @@ KYRON has a Flutter UI shell, animated core, local chat history, optional first-
 - [x] Animated expand/collapse and quick links to Voice, Chat and Live Monitor
 - [x] Live Monitor screen with explicit inactive screen-session state
 - [x] Tests for Live Island expansion and honest screen-capture status
-- [ ] Android system-wide overlay permission and foreground service
-- [ ] User-consented MediaProjection screen capture
-- [ ] Live screen understanding, on-device redaction and user-controlled stop
-- [ ] Native Android integration and real-device validation
+- [x] Native Android MediaProjection permission flow and Kotlin foreground service source added
+- [x] Explicit STOP action in the persistent capture notification
+- [x] Temporary latest-frame JPEG capture and Flutter MethodChannel bridge
+- [x] Live Monitor start/stop controls and periodic frame preview
+- [x] Optional system-wide draggable Live Island overlay with user-granted overlay permission
+- [ ] AI vision interpretation, OCR and user-approved accessibility actions
+- [ ] Device-side validation of capture, overlay permission, battery use and Android-version behavior
 
 ## Live interaction limitations
-The current capsule is only inside KYRON; it does not overlay other apps. Live Monitor is a status/design screen and does not capture the screen. No screen data is recorded or sent. OpenAI Skydive is a ChatGPT desktop feature, not an Android SDK, so the app must implement its own Android-compatible feature rather than embedding Skydive.
+KYRON now contains native Android source for a user-consented MediaProjection session, an ongoing notification with STOP, an on-demand latest-frame channel, and an optional draggable overlay capsule. The Android scaffold is generated in CI and the Kotlin sources are copied into it. These changes are not yet confirmed by a successful CI run or physical-device test. The screen preview is local-only; frames are not uploaded. AI visual understanding and accessibility-based tap/type actions are not implemented yet. OpenAI Skydive is a ChatGPT desktop feature, not an Android SDK, so KYRON implements an independent Android-compatible approach.
