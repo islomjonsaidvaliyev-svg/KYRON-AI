@@ -1,8 +1,10 @@
 import 'dart:async';
+import 'dart:ui' show FontFeature;
 
 import 'package:flutter/material.dart';
 
 import '../../core/theme/kyron_colors.dart';
+import '../../core/network/network_status_service.dart';
 import 'live_capture_bridge.dart';
 
 class KyronLiveIsland extends StatefulWidget {
@@ -30,6 +32,9 @@ class _KyronLiveIslandState extends State<KyronLiveIsland>
 
   bool _expanded = false;
   Timer? _statusTimer;
+  Timer? _focusTimer;
+  int _focusSeconds = 25 * 60;
+  bool _focusRunning = false;
 
   @override
   void initState() {
@@ -54,8 +59,51 @@ class _KyronLiveIslandState extends State<KyronLiveIsland>
   @override
   void dispose() {
     _statusTimer?.cancel();
+    _focusTimer?.cancel();
     _pulse.dispose();
     super.dispose();
+  }
+
+  void _toggleFocusTimer() {
+    if (_focusRunning) {
+      _focusTimer?.cancel();
+      setState(() => _focusRunning = false);
+      return;
+    }
+    if (_focusSeconds <= 0) _focusSeconds = 25 * 60;
+    setState(() => _focusRunning = true);
+    _focusTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (!mounted) {
+        timer.cancel();
+        return;
+      }
+      if (_focusSeconds <= 1) {
+        timer.cancel();
+        setState(() {
+          _focusSeconds = 0;
+          _focusRunning = false;
+        });
+        ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+          const SnackBar(content: Text('Fokus sessiyasi yakunlandi. Qisqa tanaffus qiling.')),
+        );
+      } else {
+        setState(() => _focusSeconds--);
+      }
+    });
+  }
+
+  void _resetFocusTimer() {
+    _focusTimer?.cancel();
+    setState(() {
+      _focusSeconds = 25 * 60;
+      _focusRunning = false;
+    });
+  }
+
+  String _formatFocusTime(int seconds) {
+    final minutes = (seconds ~/ 60).toString().padLeft(2, '0');
+    final remainder = (seconds % 60).toString().padLeft(2, '0');
+    return '$minutes:$remainder';
   }
 
   @override
@@ -180,6 +228,77 @@ class _KyronLiveIslandState extends State<KyronLiveIsland>
                               );
                             }
                           },
+                        ),
+                        const SizedBox(height: 8),
+                        Container(
+                          padding: const EdgeInsets.all(10),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF100D15),
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(color: C.border),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  const Icon(Icons.timer_outlined, size: 15, color: Color(0xFFD8B5FF)),
+                                  const SizedBox(width: 7),
+                                  const Expanded(
+                                    child: Text('FOCUS TIMER', style: TextStyle(fontSize: 8, fontWeight: FontWeight.w900, letterSpacing: 1.1)),
+                                  ),
+                                  Text(_formatFocusTime(_focusSeconds), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w900, fontFeatures: [FontFeature.tabularFigures()])),
+                                ],
+                              ),
+                              const SizedBox(height: 8),
+                              ClipRRect(
+                                borderRadius: BorderRadius.circular(5),
+                                child: LinearProgressIndicator(
+                                  value: _focusSeconds / (25 * 60),
+                                  minHeight: 4,
+                                  backgroundColor: C.border,
+                                  color: C.violet,
+                                ),
+                              ),
+                              const SizedBox(height: 5),
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: Text(_focusRunning ? 'Diqqat rejimi faol' : '25 daqiqalik fokus sessiyasi', style: const TextStyle(fontSize: 8, color: C.muted)),
+                                  ),
+                                  IconButton(
+                                    visualDensity: VisualDensity.compact,
+                                    constraints: const BoxConstraints.tightFor(width: 30, height: 30),
+                                    tooltip: _focusRunning ? 'Pauza' : 'Boshlash',
+                                    onPressed: _toggleFocusTimer,
+                                    icon: Icon(_focusRunning ? Icons.pause_rounded : Icons.play_arrow_rounded, size: 17),
+                                  ),
+                                  IconButton(
+                                    visualDensity: VisualDensity.compact,
+                                    constraints: const BoxConstraints.tightFor(width: 30, height: 30),
+                                    tooltip: 'Taymerni qayta boshlash',
+                                    onPressed: _resetFocusTimer,
+                                    icon: const Icon(Icons.refresh_rounded, size: 15),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 7),
+                        ValueListenableBuilder<NetworkSnapshot>(
+                          valueListenable: NetworkStatusService.status,
+                          builder: (context, network, _) => Row(
+                            children: [
+                              Icon(
+                                network.state == InternetState.online ? Icons.wifi_rounded : Icons.wifi_off_rounded,
+                                size: 12,
+                                color: network.state == InternetState.online ? const Color(0xFF68D6A4) : C.amber,
+                              ),
+                              const SizedBox(width: 6),
+                              Text('Tarmoq: ${network.label} · ${network.transport.toUpperCase()}', style: const TextStyle(fontSize: 8, color: C.muted)),
+                            ],
+                          ),
                         ),
                         const SizedBox(height: 6),
                         const Text(
