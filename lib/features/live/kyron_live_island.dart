@@ -117,7 +117,7 @@ class _KyronLiveIslandState extends State<KyronLiveIsland>
                           ],
                         ),
                         const SizedBox(height: 8),
-                        const Text(
+                        Text(
                           'Tezkor boshqaruv',
                           style: TextStyle(color: C.muted, fontSize: 9),
                         ),
