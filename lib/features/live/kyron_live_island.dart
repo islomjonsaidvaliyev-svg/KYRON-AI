@@ -114,8 +114,53 @@ class _KyronLiveIslandState extends State<KyronLiveIsland>
                           onTap: widget.onOpenMonitor,
                         ),
                         const SizedBox(height: 6),
+                        ValueListenableBuilder<bool>(
+                          valueListenable: LiveCaptureBridge.isActive,
+                          builder: (context, active, _) => _IslandAction(
+                            icon: active ? Icons.stop_circle_outlined : Icons.screen_share_outlined,
+                            label: active ? 'Ekran sessiyasini to‘xtatish' : 'Ekranni ulash',
+                            onTap: () async {
+                              try {
+                                if (active) {
+                                  await LiveCaptureBridge.stop();
+                                } else {
+                                  await LiveCaptureBridge.start();
+                                }
+                              } catch (_) {
+                                if (context.mounted) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(content: Text('Android ekran ruxsati berilmadi yoki sessiya boshlanmadi.')),
+                                  );
+                                }
+                              }
+                            },
+                          ),
+                        ),
+                        _IslandAction(
+                          icon: Icons.layers_rounded,
+                          label: 'Boshqa ilovalarda ko‘rsatish',
+                          onTap: () async {
+                            var allowed = await LiveCaptureBridge.hasOverlayPermission();
+                            if (!allowed) {
+                              await LiveCaptureBridge.requestOverlayPermission();
+                              if (context.mounted) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(content: Text('Android sozlamalarida overlay ruxsatini yoqing, so‘ng qayta bosing.')),
+                                );
+                              }
+                              return;
+                            }
+                            final started = await LiveCaptureBridge.startOverlay();
+                            if (!started && context.mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(content: Text('Tashqi Live Island ishga tushmadi.')),
+                              );
+                            }
+                          },
+                        ),
+                        const SizedBox(height: 6),
                         const Text(
-                          'Ekran ko‘rish hozircha faol emas. Android Screen Capture ruxsati alohida ulanadi.',
+                          'Ekran ko‘rish faqat siz boshlagan Android Screen Capture sessiyasida ishlaydi.',
                           style: TextStyle(
                             color: C.muted,
                             fontSize: 8,
