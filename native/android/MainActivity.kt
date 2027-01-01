@@ -2,6 +2,8 @@ package com.kyronai.kyron_ai
 
 import android.content.Intent
 import android.net.Uri
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import android.provider.Settings
 import android.media.projection.MediaProjectionManager
 import android.os.Build
@@ -43,6 +45,7 @@ class MainActivity : FlutterActivity() {
         methodChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, channelName)
         methodChannel?.setMethodCallHandler { call, result ->
             when (call.method) {
+                "getNetworkStatus" -> result.success(readNetworkStatus())
                 "startCapture" -> {
                     if (ScreenCaptureService.isActive) {
                         result.success(true)
@@ -85,6 +88,35 @@ class MainActivity : FlutterActivity() {
                 else -> result.notImplemented()
             }
         }
+    }
+
+    private fun readNetworkStatus(): Map<String, Any> {
+        val manager = getSystemService(CONNECTIVITY_SERVICE) as ConnectivityManager
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            val network = manager.activeNetwork
+            val capabilities = network?.let { manager.getNetworkCapabilities(it) }
+            val validated = capabilities?.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) == true
+            val transport = when {
+                capabilities == null -> "none"
+                capabilities.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) -> "wifi"
+                capabilities.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) -> "mobile"
+                capabilities.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) -> "ethernet"
+                capabilities.hasTransport(NetworkCapabilities.TRANSPORT_VPN) -> "vpn"
+                else -> "other"
+            }
+            return mapOf(
+                "validated" to validated,
+                "transport" to transport,
+                "metered" to manager.isActiveNetworkMetered
+            )
+        }
+        @Suppress("DEPRECATION")
+        val connected = manager.activeNetworkInfo?.isConnected == true
+        return mapOf(
+            "validated" to connected,
+            "transport" to "legacy",
+            "metered" to manager.isActiveNetworkMetered
+        )
     }
 
     override fun onDestroy() {
