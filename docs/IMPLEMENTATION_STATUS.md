@@ -31,10 +31,11 @@
 - [x] Animated quick-action cards with real navigation
 - [x] Workspace shortcut cards with real navigation
 - [x] Orb repaint isolation
+- [x] State-driven orb modes: Idle, Listening, Thinking and Responding (visual component; live state wiring remains pending)
 - [x] Motion system documented in docs/MOTION_SYSTEM.md
 - [x] Quick-action navigation regression test added
 - [ ] Profile-mode performance validation on a physical Android device
-- [ ] Orb voice/chat state animations (Listening, Thinking, Responding)
+- [ ] Connect orb modes to real voice/chat lifecycle events
 
 ## Stage 5 — Real functionality (not yet implemented)
 - [ ] Persistent chat history and search
