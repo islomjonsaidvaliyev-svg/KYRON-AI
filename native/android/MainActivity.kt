@@ -11,7 +11,6 @@ import android.net.NetworkCapabilities
 import android.provider.Settings
 import android.media.projection.MediaProjectionManager
 import android.os.Build
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -19,20 +18,21 @@ import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterActivity() {
     private val channelName = "kyron/live_capture"
+    private val captureRequestCode = 7315
     private var pendingStart: MethodChannel.Result? = null
     private var methodChannel: MethodChannel? = null
     private var networkChannel: MethodChannel? = null
 
-    private val capturePermission = registerForActivityResult(
-        ActivityResultContracts.StartActivityForResult()
-    ) { result ->
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode != captureRequestCode) return
         val callback = pendingStart
         pendingStart = null
-        if (result.resultCode == RESULT_OK && result.data != null) {
+        if (resultCode == RESULT_OK && data != null) {
             val intent = Intent(this, ScreenCaptureService::class.java).apply {
                 action = ScreenCaptureService.ACTION_START
-                putExtra(ScreenCaptureService.EXTRA_RESULT_CODE, result.resultCode)
-                putExtra(ScreenCaptureService.EXTRA_DATA, result.data)
+                putExtra(ScreenCaptureService.EXTRA_RESULT_CODE, resultCode)
+                putExtra(ScreenCaptureService.EXTRA_DATA, data)
             }
             try {
                 ContextCompat.startForegroundService(this, intent)
@@ -66,7 +66,13 @@ class MainActivity : FlutterActivity() {
                     } else {
                         pendingStart = result
                         val manager = getSystemService(MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
-                        capturePermission.launch(manager.createScreenCaptureIntent())
+                        try {
+                            @Suppress("DEPRECATION")
+                            startActivityForResult(manager.createScreenCaptureIntent(), captureRequestCode)
+                        } catch (error: Exception) {
+                            pendingStart = null
+                            result.error("CAPTURE_PERMISSION_FAILED", error.message, null)
+                        }
                     }
                 }
                 "stopCapture" -> {
