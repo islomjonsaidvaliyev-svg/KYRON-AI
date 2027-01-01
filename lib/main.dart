@@ -3,13 +3,11 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
+import 'core/theme/kyron_colors.dart';
+import 'features/chat/chat_screen.dart';
+
 void main() { WidgetsFlutterBinding.ensureInitialized(); runApp(const KyronApp()); }
 
-abstract final class C {
-  static const bg=Color(0xFF060508), surface=Color(0xFF121015), raised=Color(0xFF1A191D);
-  static const border=Color(0xFF302B36), muted=Color(0xFF8A8891), violet=Color(0xFF9B30FF);
-  static const deep=Color(0xFF4A0E78), pink=Color(0xFFD938A8), white=Color(0xFFF7F4FA), amber=Color(0xFFFFC46B);
-}
 class Section {
   const Section(this.name,this.desc,this.icon,this.group);
   final String name,desc,group; final IconData icon;
@@ -75,7 +73,7 @@ class _KyronShellState extends State<KyronShell> {
     Expanded(child:Column(children:[
      TopBar(title:sections[selected].name,onMenu:()=>wide?setState(()=>expanded=!expanded):scaffoldKey.currentState?.openDrawer(),onSettings:()=>go(22)),
      Expanded(child:AnimatedSwitcher(duration:350.ms,transitionBuilder:(child,a)=>FadeTransition(opacity:a,child:SlideTransition(position:Tween(begin:const Offset(.025,0),end:Offset.zero).animate(a),child:child)),
-      child:selected==0?const HomeScreen(key:ValueKey('home')):selected==1?const ChatScreen(key:ValueKey('chat')):(selected==18||selected==24)?ApiScreen(key:ValueKey(selected)):WorkspaceScreen(section:sections[selected],key:ValueKey(selected)))),
+      child:selected==0?const HomeScreen(key:ValueKey('home')):selected==1?ChatScreen(key:const ValueKey('chat'),onConnectProvider:(){Navigator.push(context,MaterialPageRoute(builder:(_)=>const ApiStandalonePage()));}):(selected==18||selected==24)?ApiScreen(key:ValueKey(selected)):WorkspaceScreen(section:sections[selected],key:ValueKey(selected)))),
     ])),
    ])),
    bottomNavigationBar:wide?null:NavigationBar(height:67,backgroundColor:C.surface,indicatorColor:C.deep.withValues(alpha: .6),
@@ -219,31 +217,6 @@ class OrbPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant OrbPainter oldDelegate) => oldDelegate.t != t;
-}
-
-class ChatScreen extends StatefulWidget { const ChatScreen({super.key});@override State<ChatScreen> createState()=>_ChatScreenState(); }
-class _ChatScreenState extends State<ChatScreen>{
- final input=TextEditingController();final messages=<String>[];
- @override void dispose(){input.dispose();super.dispose();}
- @override Widget build(BuildContext context)=>Column(children:[
-  Expanded(child:messages.isEmpty?Center(child:Padding(padding:const EdgeInsets.all(25),child:Column(mainAxisSize:MainAxisSize.min,children:[
-   Container(width:72,height:72,decoration:BoxDecoration(shape:BoxShape.circle,color:C.deep.withValues(alpha: .3),border:Border.all(color:C.violet.withValues(alpha: .5))),child:const Icon(Icons.forum_outlined,size:31,color:Color(0xFFD6A8FF))),
-   const SizedBox(height:17),const Text('Suhbatni boshlang',style:TextStyle(fontSize:20,fontWeight:FontWeight.w900)),
-   const SizedBox(height:7),const Text('Chief Agent vazifangizni kerakli mutaxassisga yo‘naltiradi.',textAlign:TextAlign.center,style:TextStyle(color:C.muted,fontSize:11)),
-   const SizedBox(height:14),const TinyTag('CLOUD AI CONNECTION REQUIRED'),
-  ]))):ListView(padding:const EdgeInsets.all(17),children:[
-   for(final m in messages)Align(alignment:Alignment.centerRight,child:Container(margin:const EdgeInsets.only(bottom:9),padding:const EdgeInsets.all(13),constraints:const BoxConstraints(maxWidth:290),decoration:BoxDecoration(color:C.deep.withValues(alpha: .35),borderRadius:BorderRadius.circular(16),border:Border.all(color:C.violet.withValues(alpha: .35))),child:Text(m))),
-   const NoticeCard(text:'Xabar interfeysda saqlandi. Javob olish uchun API Manager orqali cloud AI provayderini ulash kerak.'),
-  ])),
-  Container(padding:const EdgeInsets.fromLTRB(12,9,12,11),decoration:const BoxDecoration(color:C.surface,border:Border(top:BorderSide(color:C.border))),child:Column(children:[
-   const Row(children:[TinyTag('CHIEF AGENT'),SizedBox(width:7),TinyTag('AUTO ROUTING'),Spacer(),Text('Tasdiqlash nazorati',style:TextStyle(color:C.muted,fontSize:8))]),
-   const SizedBox(height:8),Row(children:[
-    GlassButton(icon:Icons.add_rounded,onTap:()=>toast(context,'Fayl biriktirish moduli hali ulanmagan.')),const SizedBox(width:7),
-    Expanded(child:TextField(controller:input,minLines:1,maxLines:4,decoration:InputDecoration(hintText:'KYRON’ga vazifa bering...',hintStyle:const TextStyle(color:C.muted,fontSize:11),filled:true,fillColor:C.bg,contentPadding:const EdgeInsets.symmetric(horizontal:13,vertical:12),border:OutlineInputBorder(borderRadius:BorderRadius.circular(15),borderSide:const BorderSide(color:C.border)),enabledBorder:OutlineInputBorder(borderRadius:BorderRadius.circular(15),borderSide:const BorderSide(color:C.border))))),
-    const SizedBox(width:7),IconButton.filled(onPressed:(){if(input.text.trim().isNotEmpty){setState((){messages.add(input.text.trim());input.clear();});}},icon:const Icon(Icons.arrow_upward_rounded),style:IconButton.styleFrom(backgroundColor:C.violet)),
-   ]),
-  ])),
- ]);
 }
 
 class ApiStandalonePage extends StatelessWidget { const ApiStandalonePage({super.key});@override Widget build(BuildContext context)=>Scaffold(backgroundColor:C.bg,appBar:AppBar(title:const Text('API Manager'),backgroundColor:C.bg),body:const ApiScreen()); }
