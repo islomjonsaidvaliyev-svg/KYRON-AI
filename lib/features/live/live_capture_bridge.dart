@@ -74,7 +74,10 @@ class LiveCaptureBridge {
   }
 
   static Future<bool> refreshOverlayStatus() async {
-    if (!isSupported) return false;
+    if (!isSupported) {
+      overlayEnabled.value = false;
+      return false;
+    }
     try {
       final active = await _channel.invokeMethod<bool>('getOverlayStatus') ?? false;
       overlayEnabled.value = active;
@@ -95,6 +98,7 @@ class LiveCaptureBridge {
       overlayEnabled.value = started;
       return started;
     } on PlatformException {
+      overlayEnabled.value = false;
       return false;
     }
   }
