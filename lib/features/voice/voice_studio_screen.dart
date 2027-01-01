@@ -3,9 +3,12 @@ import 'package:flutter_tts/flutter_tts.dart';
 import 'package:speech_to_text/speech_to_text.dart' as stt;
 
 import '../../core/theme/kyron_colors.dart';
+import '../tools/offline_tools_screen.dart';
 
 class VoiceStudioScreen extends StatefulWidget {
-  const VoiceStudioScreen({super.key});
+  const VoiceStudioScreen({super.key, required this.onNavigate});
+
+  final ValueChanged<int> onNavigate;
 
   @override
   State<VoiceStudioScreen> createState() => _VoiceStudioScreenState();
@@ -26,6 +29,8 @@ class _VoiceStudioScreenState extends State<VoiceStudioScreen> {
   double _rate = .48;
   double _pitch = 1;
   double _volume = 1;
+  List<Map<String, dynamic>> _ttsVoices = <Map<String, dynamic>>[];
+  int? _selectedVoiceIndex;
 
   @override
   void initState() {
@@ -55,14 +60,21 @@ class _VoiceStudioScreenState extends State<VoiceStudioScreen> {
       );
       final locales = ready ? await _speech.locales() : <stt.LocaleName>[];
       final languages = await _tts.getLanguages;
+      final voices = await _tts.getVoices;
       if (!mounted) return;
       final ttsLanguages = (languages as List<dynamic>)
           .whereType<String>()
+          .toList(growable: false);
+      final ttsVoices = (voices as List<dynamic>)
+          .whereType<Map>()
+          .map((voice) => Map<String, dynamic>.from(voice))
           .toList(growable: false);
       setState(() {
         _speechReady = ready;
         _speechLocales = locales;
         _ttsLanguages = ttsLanguages;
+        _ttsVoices = ttsVoices;
+        _selectedVoiceIndex = ttsVoices.isEmpty ? null : 0;
         _selectedLocale = locales.any((locale) => locale.localeId == 'uz-UZ')
             ? 'uz-UZ'
             : locales.any((locale) => locale.localeId == 'en-US')
@@ -95,6 +107,7 @@ class _VoiceStudioScreenState extends State<VoiceStudioScreen> {
         onResult: (result) {
           if (!mounted) return;
           setState(() => _text.text = result.recognizedWords);
+          if (result.finalResult) _runLocalCommand(result.recognizedWords);
         },
         listenOptions: stt.SpeechListenOptions(
           localeId: _selectedLocale,
@@ -116,6 +129,60 @@ class _VoiceStudioScreenState extends State<VoiceStudioScreen> {
     }
   }
 
+  Future<void> _runLocalCommand(String phrase) async {
+    final command = phrase.toLowerCase().trim();
+    if (command.contains('chatni och') || command.contains('chatni ochir')) {
+      widget.onNavigate(1);
+      return;
+    }
+    if (command.contains('ovoz studiyasini och') || command.contains('voice studioni och')) {
+      widget.onNavigate(2);
+      return;
+    }
+    if (command.contains('vazifalarni och') || command.contains('task manager')) {
+      widget.onNavigate(27);
+      return;
+    }
+    if (command.contains('vositalarni och') || command.contains('offline tools')) {
+      widget.onNavigate(5);
+      return;
+    }
+    if (command.contains('api manager')) {
+      widget.onNavigate(18);
+      return;
+    }
+    if (command.contains('sozlamalarni och')) {
+      widget.onNavigate(22);
+      return;
+    }
+
+    final addPrefixes = <String>[
+      'vazifa qo‘sh',
+      "vazifa qo'sh",
+      'vazifa yarat',
+      'eslatma qo‘sh',
+      "eslatma qo'sh",
+    ];
+    for (final prefix in addPrefixes) {
+      if (command.startsWith(prefix)) {
+        final title = phrase.substring(prefix.length).trim().replaceFirst(
+              RegExp(r'^[,.:;\\- ]+'),
+              '',
+            );
+        if (title.isNotEmpty) {
+          await LocalTaskStore().addTask(title);
+          if (!mounted) return;
+          setState(() => _status = 'Vazifa offline saqlandi: $title');
+          return;
+        }
+      }
+    }
+    if (mounted) {
+      setState(() => _status =
+          'Nutq matnga aylantirildi. Buyruq topilmadi; matnni chatga nusxalashingiz mumkin.');
+    }
+  }
+
   Future<void> _stopListening() async {
     await _speech.stop();
     if (mounted) setState(() => _listening = false);
@@ -131,6 +198,12 @@ class _VoiceStudioScreenState extends State<VoiceStudioScreen> {
       await _tts.setSpeechRate(_rate);
       await _tts.setPitch(_pitch);
       await _tts.setVolume(_volume);
+      final voiceIndex = _selectedVoiceIndex;
+      if (voiceIndex != null && voiceIndex < _ttsVoices.length) {
+        await _tts.setVoice(Map<String, String>.from(
+          _ttsVoices[voiceIndex].map((key, value) => MapEntry(key.toString(), value.toString())),
+        ));
+      }
       await _tts.speak(value);
       if (mounted) setState(() => _status = 'Matn qurilma ovoz engine’iga yuborildi');
     } catch (_) {
@@ -256,6 +329,51 @@ class _VoiceStudioScreenState extends State<VoiceStudioScreen> {
                     style: TextStyle(fontWeight: FontWeight.w800)),
               ]),
               const SizedBox(height: 12),
+              if (_ttsLanguages.isNotEmpty) ...[
+                const SizedBox(height: 8),
+                DropdownButtonFormField<String>(
+                  value: _ttsLanguages.contains(_selectedLocale)
+                      ? _selectedLocale
+                      : null,
+                  isExpanded: true,
+                  items: _ttsLanguages
+                      .map((language) => DropdownMenuItem<String>(
+                            value: language,
+                            child: Text('TTS: $language'),
+                          ))
+                      .toList(growable: false),
+                  onChanged: (value) => setState(() => _selectedLocale = value),
+                  decoration: const InputDecoration(
+                    labelText: 'Ovoz tili',
+                    border: OutlineInputBorder(),
+                  ),
+                ),
+              ],
+              if (_ttsVoices.isNotEmpty) ...[
+                const SizedBox(height: 8),
+                DropdownButtonFormField<int>(
+                  value: _selectedVoiceIndex,
+                  isExpanded: true,
+                  items: List<DropdownMenuItem<int>>.generate(
+                    _ttsVoices.length,
+                    (index) {
+                      final voice = _ttsVoices[index];
+                      final name = voice['name']?.toString() ?? 'Voice $index';
+                      final locale = voice['locale']?.toString() ?? '';
+                      return DropdownMenuItem<int>(
+                        value: index,
+                        child: Text('$name $locale',
+                            maxLines: 1, overflow: TextOverflow.ellipsis),
+                      );
+                    },
+                  ),
+                  onChanged: (value) => setState(() => _selectedVoiceIndex = value),
+                  decoration: const InputDecoration(
+                    labelText: 'Ovoz profili',
+                    border: OutlineInputBorder(),
+                  ),
+                ),
+              ],
               TextField(
                 controller: _text,
                 minLines: 3,
@@ -358,7 +476,7 @@ class _VoiceInfo extends StatelessWidget {
           border: Border.all(color: C.amber.withValues(alpha: .2)),
         ),
         child: const Text(
-          'Muhim: barcha tillar har bir telefonda mavjud emas. Offline STT uchun Android speech engine’da mos offline til paketi o‘rnatilgan bo‘lishi kerak. TTS esa telefondagi o‘rnatilgan ovozlarga bog‘liq. Bu modul doimiy tinglashni emas, foydalanuvchi bosgan paytdagi qisqa nutqni qabul qiladi.',
+          'Offline ovoz buyruqlari: “chatni och”, “vazifalarni och”, “sozlamalarni och”, “vazifa qo‘sh [matn]”. Bu buyruqlar KYRON ichida ishlaydi; boshqa Android ilovalarini ochish uchun alohida Android integratsiyasi kerak. Barcha tillar har bir telefonda mavjud emas. Offline STT uchun til paketi, TTS uchun esa qurilmada o‘rnatilgan ovoz kerak. Tinglash faqat foydalanuvchi tugmani bosganda boshlanadi.',
           style: TextStyle(color: C.muted, fontSize: 10, height: 1.55),
         ),
       );
