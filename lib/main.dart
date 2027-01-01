@@ -74,7 +74,7 @@ class _KyronShellState extends State<KyronShell> {
     Expanded(child:Column(children:[
      TopBar(title:sections[selected].name,onMenu:()=>wide?setState(()=>expanded=!expanded):scaffoldKey.currentState?.openDrawer(),onSettings:()=>go(22)),
      Expanded(child:AnimatedSwitcher(duration:KyronMotion.duration(context,KyronMotion.standard),transitionBuilder:(child,a){final curved=CurvedAnimation(parent:a,curve:KyronMotion.enterCurve);return FadeTransition(opacity:curved,child:SlideTransition(position:Tween(begin:const Offset(.018,0),end:Offset.zero).animate(curved),child:child));},
-      child:selected==0?const HomeScreen(key:ValueKey('home')):selected==1?ChatScreen(key:const ValueKey('chat'),onConnectProvider:(){Navigator.push(context,MaterialPageRoute(builder:(_)=>const ApiStandalonePage()));}):(selected==18||selected==24)?ApiScreen(key:ValueKey(selected)):WorkspaceScreen(section:sections[selected],key:ValueKey(selected)))),
+      child:selected==0?HomeScreen(key:const ValueKey('home'),onNavigate:go):selected==1?ChatScreen(key:const ValueKey('chat'),onConnectProvider:(){Navigator.push(context,MaterialPageRoute(builder:(_)=>const ApiStandalonePage()));}):(selected==18||selected==24)?ApiScreen(key:ValueKey(selected)):WorkspaceScreen(section:sections[selected],key:ValueKey(selected)))),
     ])),
    ])),
    bottomNavigationBar:wide?null:NavigationBar(height:67,backgroundColor:C.surface,indicatorColor:C.deep.withValues(alpha: .6),
@@ -165,10 +165,10 @@ class HomeScreen extends StatelessWidget {
    const SizedBox(height:19),const CoreHero().animate().fadeIn(duration:600.ms).slideY(begin:.08,end:0),
    const SizedBox(height:21),const SectionHeading('Tezkor ishga tushirish','QUICK ACTIONS'),const SizedBox(height:11),
    GridView.count(shrinkWrap:true,physics:const NeverScrollableScrollPhysics(),crossAxisCount:cols,crossAxisSpacing:9,mainAxisSpacing:9,childAspectRatio:w<390?1.25:1.48,children:const [
-    QuickCard(icon:Icons.chat_bubble_outline_rounded,title:'Yangi chat',desc:'AI suhbat',color:C.violet),
-    QuickCard(icon:Icons.hub_rounded,title:'Agentlar',desc:'14 mutaxassis',color:C.pink),
-    QuickCard(icon:Icons.auto_awesome_rounded,title:'Ijod studiyasi',desc:'Rasm · video · audio',color:C.amber),
-    QuickCard(icon:Icons.account_tree_rounded,title:'Workflow',desc:'Jarayon yaratish',color:Color(0xFF5CC8C0)),
+    QuickCard(icon:Icons.chat_bubble_outline_rounded,title:'Yangi chat',desc:'AI suhbat',color:C.violet,onTap:()=>onNavigate(1)),
+    QuickCard(icon:Icons.hub_rounded,title:'Agentlar',desc:'14 mutaxassis',color:C.pink,onTap:()=>onNavigate(3)),
+    QuickCard(icon:Icons.auto_awesome_rounded,title:'Ijod studiyasi',desc:'Rasm · video · audio',color:C.amber,onTap:()=>onNavigate(11)),
+    QuickCard(icon:Icons.account_tree_rounded,title:'Workflow',desc:'Jarayon yaratish',color:Color(0xFF5CC8C0),onTap:()=>onNavigate(7)),
    ]),
    const SizedBox(height:21),const SectionHeading('Tizim holati','LIVE OVERVIEW'),const SizedBox(height:10),
    const Row(children:[Expanded(child:MetricCard(icon:Icons.cloud_off_rounded,label:'Cloud AI',value:'Ulanmagan',hint:'API talab qilinadi',warning:true)),SizedBox(width:9),Expanded(child:MetricCard(icon:Icons.hub_outlined,label:'Agentlar',value:'14',hint:'Arxitektura xaritasi'))]),
@@ -319,7 +319,26 @@ class StatusPill extends StatelessWidget{const StatusPill({super.key});@override
 class LiveDot extends StatelessWidget{const LiveDot({super.key});@override Widget build(BuildContext context)=>Container(width:7,height:7,decoration:const BoxDecoration(color:C.amber,shape:BoxShape.circle));}
 class TinyTag extends StatelessWidget{const TinyTag(this.text,{super.key});final String text;@override Widget build(BuildContext context)=>Container(padding:const EdgeInsets.symmetric(horizontal:8,vertical:5),decoration:BoxDecoration(color:C.violet.withValues(alpha: .12),borderRadius:BorderRadius.circular(7),border:Border.all(color:C.violet.withValues(alpha: .25))),child:Text(text,style:const TextStyle(fontSize:7,color:Color(0xFFD4B0F2),fontWeight:FontWeight.w800,letterSpacing:.7)));}
 class SectionHeading extends StatelessWidget{const SectionHeading(this.title,this.eyebrow,{super.key});final String title,eyebrow;@override Widget build(BuildContext context)=>Row(children:[Expanded(child:Text(title,style:const TextStyle(fontSize:15,fontWeight:FontWeight.w800))),Text(eyebrow,style:const TextStyle(fontSize:7,color:C.muted,letterSpacing:1.1,fontWeight:FontWeight.w800))]);}
-class QuickCard extends StatelessWidget{const QuickCard({super.key,required this.icon,required this.title,required this.desc,required this.color});final IconData icon;final String title,desc;final Color color;@override Widget build(BuildContext context)=>Container(padding:const EdgeInsets.all(12),decoration:BoxDecoration(color:C.surface,borderRadius:BorderRadius.circular(17),border:Border.all(color:C.border)),child:Column(crossAxisAlignment:CrossAxisAlignment.start,mainAxisAlignment:MainAxisAlignment.spaceBetween,children:[Container(width:33,height:33,decoration:BoxDecoration(color:color.withValues(alpha: .13),borderRadius:BorderRadius.circular(10)),child:Icon(icon,size:17,color:color)),Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(title,style:const TextStyle(fontWeight:FontWeight.w800,fontSize:11)),const SizedBox(height:3),Text(desc,style:const TextStyle(color:C.muted,fontSize:8))])])).animate().fadeIn(duration:450.ms).scale(begin:const Offset(.97,.97));}
+class QuickCard extends StatelessWidget{
+ const QuickCard({super.key,required this.icon,required this.title,required this.desc,required this.color,required this.onTap});
+ final IconData icon;final String title,desc;final Color color;final VoidCallback onTap;
+ @override Widget build(BuildContext context)=>MotionPressable(
+  onTap:onTap,
+  scale:.975,
+  child:Container(
+   padding:const EdgeInsets.all(12),
+   decoration:BoxDecoration(color:C.surface,borderRadius:BorderRadius.circular(17),border:Border.all(color:C.border)),
+   child:Column(crossAxisAlignment:CrossAxisAlignment.start,mainAxisAlignment:MainAxisAlignment.spaceBetween,children:[
+    Container(width:33,height:33,decoration:BoxDecoration(color:color.withValues(alpha:.13),borderRadius:BorderRadius.circular(10)),child:Icon(icon,size:17,color:color)),
+    Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+     Text(title,style:const TextStyle(fontWeight:FontWeight.w800,fontSize:11)),
+     const SizedBox(height:3),
+     Text(desc,style:const TextStyle(color:C.muted,fontSize:8)),
+    ]),
+   ]),
+  ),
+ ).animate().fadeIn(duration:KyronMotion.entrance).slideY(begin:.035,end:0,curve:KyronMotion.enterCurve);
+}
 class MetricCard extends StatelessWidget{const MetricCard({super.key,required this.icon,required this.label,required this.value,required this.hint,this.warning=false});final IconData icon;final String label,value,hint;final bool warning;@override Widget build(BuildContext context)=>Container(padding:const EdgeInsets.all(12),decoration:BoxDecoration(color:C.surface,borderRadius:BorderRadius.circular(16),border:Border.all(color:C.border)),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Icon(icon,size:17,color:warning?C.amber:const Color(0xFFBD83F5)),const SizedBox(height:9),Text(label,style:const TextStyle(color:C.muted,fontSize:9)),const SizedBox(height:3),Text(value,style:TextStyle(fontSize:13,fontWeight:FontWeight.w800,color:warning?C.amber:C.white)),const SizedBox(height:3),Text(hint,style:const TextStyle(color:C.muted,fontSize:8))]));}
 class WorkspaceBanner extends StatelessWidget{const WorkspaceBanner({super.key,required this.icon,required this.title,required this.subtitle});final IconData icon;final String title,subtitle;@override Widget build(BuildContext context)=>Container(padding:const EdgeInsets.all(13),decoration:BoxDecoration(color:C.surface,borderRadius:BorderRadius.circular(15),border:Border.all(color:C.border)),child:Row(children:[Container(width:39,height:39,decoration:BoxDecoration(color:C.deep.withValues(alpha: .3),borderRadius:BorderRadius.circular(11)),child:Icon(icon,color:const Color(0xFFD4AEFF))),const SizedBox(width:11),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(title,style:const TextStyle(fontWeight:FontWeight.w800,fontSize:11)),const SizedBox(height:3),Text(subtitle,style:const TextStyle(color:C.muted,fontSize:9))])),const Icon(Icons.arrow_forward_ios_rounded,size:12,color:C.muted)]));}
 class NoticeCard extends StatelessWidget{const NoticeCard({super.key,required this.text});final String text;@override Widget build(BuildContext context)=>Container(width:double.infinity,padding:const EdgeInsets.all(12),decoration:BoxDecoration(color:C.amber.withValues(alpha: .07),borderRadius:BorderRadius.circular(13),border:Border.all(color:C.amber.withValues(alpha: .2))),child:Row(crossAxisAlignment:CrossAxisAlignment.start,children:[const Icon(Icons.info_outline_rounded,size:16,color:C.amber),const SizedBox(width:8),Expanded(child:Text(text,style:const TextStyle(color:Color(0xFFD4C5AF),fontSize:9,height:1.5)))]));}
