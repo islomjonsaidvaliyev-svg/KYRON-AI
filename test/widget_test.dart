@@ -70,7 +70,7 @@ void main() {
     await tester.pumpWidget(const MaterialApp(home: LiveMonitorScreen()));
 
     expect(find.text('SCREEN SESSION OFF'), findsOneWidget);
-    expect(find.textContaining('repository’da Android native platform papkasi mavjud emas'), findsOneWidget);
+    expect(find.text('Ekranni ulash'), findsOneWidget);
   });
 
   testWidgets('dashboard quick action opens the chat section', (tester) async {
