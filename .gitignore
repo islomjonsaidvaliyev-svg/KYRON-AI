@@ -1,0 +1,33 @@
+# Dart / Flutter
+.dart_tool/
+.packages
+.pub-cache/
+.pub/
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+.metadata
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# Android
+android/.gradle/
+android/local.properties
+android/key.properties
+**/GeneratedPluginRegistrant.java
+
+# Secrets and environment
+.env
+.env.*
+!.env.example
+*.jks
+*.keystore
+secrets/
+credentials/
+
+# OS
+.DS_Store
+Thumbs.db
