@@ -11,6 +11,7 @@ import 'features/voice/voice_studio_screen.dart';
 import 'features/tools/offline_tools_screen.dart';
 import 'features/live/kyron_live_island.dart';
 import 'features/live/live_monitor_screen.dart';
+import 'core/network/network_status_service.dart';
 
 void main() { WidgetsFlutterBinding.ensureInitialized(); runApp(const KyronApp()); }
 
@@ -72,9 +73,12 @@ class KyronApp extends StatelessWidget {
   ));
 }
 class KyronShell extends StatefulWidget { const KyronShell({super.key}); @override State<KyronShell> createState()=>_KyronShellState(); }
-class _KyronShellState extends State<KyronShell> {
+class _KyronShellState extends State<KyronShell> with WidgetsBindingObserver {
  int selected=0; bool expanded=false;
  final scaffoldKey=GlobalKey<ScaffoldState>();
+ @override void initState(){super.initState();WidgetsBinding.instance.addObserver(this);NetworkStatusService.start();}
+ @override void didChangeAppLifecycleState(AppLifecycleState state){if(state==AppLifecycleState.resumed)NetworkStatusService.refresh();}
+ @override void dispose(){WidgetsBinding.instance.removeObserver(this);NetworkStatusService.stop();super.dispose();}
  void go(int i)=>setState(()=>selected=i);
  @override Widget build(BuildContext context) {
   final wide=MediaQuery.sizeOf(context).width>760;
@@ -115,7 +119,7 @@ class TopBar extends StatelessWidget {
    const Text('KYRON  /  AI WORKSPACE',style:TextStyle(fontSize:8,letterSpacing:2,color:C.muted,fontWeight:FontWeight.w800)),
    Text(title,style:const TextStyle(fontSize:18,fontWeight:FontWeight.w900,letterSpacing:-.4)),
   ])),
-  const StatusPill(),const SizedBox(width:7),GlassButton(icon:Icons.notifications_none_rounded,onTap:()=>{}),const SizedBox(width:6),GlassButton(icon:Icons.settings_outlined,onTap:onSettings),
+  const StatusPill(),const SizedBox(width:7),const NetworkPill(),const SizedBox(width:7),GlassButton(icon:Icons.notifications_none_rounded,onTap:()=>{}),const SizedBox(width:6),GlassButton(icon:Icons.settings_outlined,onTap:onSettings),
  ]));
 }
 class SideMenu extends StatelessWidget {
@@ -434,3 +438,40 @@ class WorkspaceBanner extends StatelessWidget{
 class NoticeCard extends StatelessWidget{const NoticeCard({super.key,required this.text});final String text;@override Widget build(BuildContext context)=>Container(width:double.infinity,padding:const EdgeInsets.all(12),decoration:BoxDecoration(color:C.amber.withValues(alpha: .07),borderRadius:BorderRadius.circular(13),border:Border.all(color:C.amber.withValues(alpha: .2))),child:Row(crossAxisAlignment:CrossAxisAlignment.start,children:[const Icon(Icons.info_outline_rounded,size:16,color:C.amber),const SizedBox(width:8),Expanded(child:Text(text,style:const TextStyle(color:Color(0xFFD4C5AF),fontSize:9,height:1.5)))]));}
 class FeatureRow extends StatelessWidget{const FeatureRow({super.key,required this.icon,required this.title,required this.desc});final IconData icon;final String title,desc;@override Widget build(BuildContext context)=>Container(margin:const EdgeInsets.only(bottom:8),padding:const EdgeInsets.all(12),decoration:BoxDecoration(color:C.surface,borderRadius:BorderRadius.circular(13),border:Border.all(color:C.border)),child:Row(children:[Icon(icon,color:const Color(0xFFC08AF3),size:18),const SizedBox(width:10),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(title,style:const TextStyle(fontSize:11,fontWeight:FontWeight.w700)),const SizedBox(height:3),Text(desc,style:const TextStyle(color:C.muted,fontSize:9))]))]));}
 void toast(BuildContext context,String message)=>ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(message)));
+
+class NetworkPill extends StatelessWidget {
+ const NetworkPill({super.key});
+
+ @override
+ Widget build(BuildContext context) => ValueListenableBuilder<NetworkSnapshot>(
+   valueListenable: NetworkStatusService.status,
+   builder: (context, snapshot, _) {
+     final online = snapshot.state == InternetState.online;
+     final checking = snapshot.state == InternetState.checking;
+     final color = online ? const Color(0xFF68D6A4) : checking ? C.amber : C.muted;
+     final description = switch (snapshot.state) {
+       InternetState.online => 'Internet tasdiqlandi · ${snapshot.transport}${snapshot.metered ? ' · tarifli' : ''}',
+       InternetState.offline => 'Internet mavjud emas',
+       InternetState.checking => 'Internet holati tekshirilmoqda',
+       InternetState.unsupported => 'Tarmoq holati Android’da mavjud',
+     };
+     return Tooltip(
+       message: description,
+       child: Container(
+         width: 27,
+         height: 27,
+         decoration: BoxDecoration(
+           color: color.withValues(alpha: .10),
+           borderRadius: BorderRadius.circular(9),
+           border: Border.all(color: color.withValues(alpha: .28)),
+         ),
+         child: Icon(
+           online ? Icons.wifi_rounded : checking ? Icons.sync_rounded : Icons.wifi_off_rounded,
+           color: color,
+           size: 14,
+         ),
+       ),
+     );
+   },
+ );
+}
