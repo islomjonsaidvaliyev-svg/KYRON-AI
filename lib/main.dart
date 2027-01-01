@@ -6,6 +6,9 @@ import 'core/theme/kyron_colors.dart';
 import 'core/motion/kyron_motion.dart';
 import 'features/chat/chat_screen.dart';
 import 'features/home/kyron_core_orb.dart';
+import 'features/onboarding/first_run_gate.dart';
+import 'features/voice/voice_studio_screen.dart';
+import 'features/tools/offline_tools_screen.dart';
 
 void main() { WidgetsFlutterBinding.ensureInitialized(); runApp(const KyronApp()); }
 
@@ -50,14 +53,21 @@ const sections=<Section>[
  Section('Help Center','Yordam markazi',Icons.help_outline_rounded,'PLATFORM'),
 ];
 
+final GlobalKey<NavigatorState> kyronNavigatorKey = GlobalKey<NavigatorState>();
+
 class KyronApp extends StatelessWidget {
  const KyronApp({super.key});
  @override Widget build(BuildContext context)=>MaterialApp(
-  title:'KYRON AI',debugShowCheckedModeBanner:false,
+  title:'KYRON AI',debugShowCheckedModeBanner:false,navigatorKey:kyronNavigatorKey,
   theme:ThemeData(useMaterial3:true,brightness:Brightness.dark,scaffoldBackgroundColor:C.bg,
    colorScheme:ColorScheme.fromSeed(seedColor:C.violet,brightness:Brightness.dark,surface:C.surface),
    fontFamily:'Roboto',snackBarTheme:const SnackBarThemeData(behavior:SnackBarBehavior.floating)),
-  home:const KyronShell());
+  home:FirstRunGate(
+   openApiSettings:()=>kyronNavigatorKey.currentState?.push(
+    MaterialPageRoute(builder:(_)=>const ApiStandalonePage()),
+   ),
+   child:const KyronShell(),
+  ));
 }
 class KyronShell extends StatefulWidget { const KyronShell({super.key}); @override State<KyronShell> createState()=>_KyronShellState(); }
 class _KyronShellState extends State<KyronShell> {
@@ -74,7 +84,7 @@ class _KyronShellState extends State<KyronShell> {
     Expanded(child:Column(children:[
      TopBar(title:sections[selected].name,onMenu:()=>wide?setState(()=>expanded=!expanded):scaffoldKey.currentState?.openDrawer(),onSettings:()=>go(22)),
      Expanded(child:AnimatedSwitcher(duration:KyronMotion.duration(context,KyronMotion.standard),transitionBuilder:(child,a){final curved=CurvedAnimation(parent:a,curve:KyronMotion.enterCurve);return FadeTransition(opacity:curved,child:SlideTransition(position:Tween(begin:const Offset(.018,0),end:Offset.zero).animate(curved),child:child));},
-      child:selected==0?HomeScreen(key:const ValueKey('home'),onNavigate:go):selected==1?ChatScreen(key:const ValueKey('chat'),onConnectProvider:(){Navigator.push(context,MaterialPageRoute(builder:(_)=>const ApiStandalonePage()));}):(selected==18||selected==24)?ApiScreen(key:ValueKey(selected)):WorkspaceScreen(section:sections[selected],key:ValueKey(selected)))),
+      child:selected==0?HomeScreen(key:const ValueKey('home'),onNavigate:go):selected==1?ChatScreen(key:const ValueKey('chat'),onConnectProvider:(){Navigator.push(context,MaterialPageRoute(builder:(_)=>const ApiStandalonePage()));}):selected==2?const VoiceStudioScreen(key:ValueKey('voice-studio')):(selected==5||selected==27)?const OfflineToolsScreen(key:ValueKey('offline-tools')):(selected==18||selected==24)?ApiScreen(key:ValueKey(selected)):WorkspaceScreen(section:sections[selected],key:ValueKey(selected)))),
     ])),
    ])),
    bottomNavigationBar:wide?null:NavigationBar(height:67,backgroundColor:C.surface,indicatorColor:C.deep.withValues(alpha: .6),
@@ -242,64 +252,70 @@ class ApiScreen extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Cloud ulanish',
+            const Text('API Manager',
                 style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900)),
             const SizedBox(height: 6),
             const Text(
-              'Tashqi AI provayderlar ushbu build’da faollashtirilmagan.',
-              style: TextStyle(color: C.muted, fontSize: 11),
+              'AI provayderini ulash ixtiyoriy. O‘tkazib yuborsangiz ham lokal funksiyalar ishlaydi.',
+              style: TextStyle(color: C.muted, fontSize: 11, height: 1.5),
             ),
             const SizedBox(height: 16),
             Container(
               width: double.infinity,
               padding: const EdgeInsets.all(15),
               decoration: BoxDecoration(
-                color: C.amber.withValues(alpha: .07),
+                color: C.surface,
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: C.amber.withValues(alpha: .24)),
+                border: Border.all(color: C.border),
               ),
-              child: const Row(
+              child: const Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(Icons.lock_outline_rounded, color: C.amber, size: 20),
-                  SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      'KYRON hozircha API kalitlarini qabul qilmaydi yoki tashqi AI xizmatlariga so‘rov yubormaydi. Bu build’da lokal chat tarixi va interfeys ishlaydi; AI javoblari yaratilmaydi.',
-                      style: TextStyle(
-                        color: Color(0xFFD4C5AF),
-                        fontSize: 11,
-                        height: 1.55,
-                      ),
-                    ),
+                  Text('Provider adapter arxitekturasi',
+                      style: TextStyle(fontWeight: FontWeight.w800)),
+                  SizedBox(height: 7),
+                  Text(
+                    'Maqsad — yagona chat interfeysidan mos API formatidagi provayderlar va foydalanuvchining custom endpoint’larini boshqarish. Har bir provayder uchun alohida adapter, model ro‘yxati, connection test va quota nazorati bo‘ladi.',
+                    style: TextStyle(color: C.muted, fontSize: 10, height: 1.55),
                   ),
+                  SizedBox(height: 12),
+                  _ApiCapability(icon: Icons.hub_outlined, title: 'Provider adapters', detail: 'OpenAI-compatible va boshqa formatlar uchun alohida adapterlar.'),
+                  _ApiCapability(icon: Icons.link_rounded, title: 'Custom endpoint', detail: 'Mos endpoint’ni keyinchalik qo‘shish imkoniyati.'),
+                  _ApiCapability(icon: Icons.security_outlined, title: 'Secret storage', detail: 'API key’lar oddiy chat tarixida saqlanmaydi.'),
+                  _ApiCapability(icon: Icons.speed_rounded, title: 'Quota & fallback', detail: 'Limitlar, model tanlash va fallback boshqaruvi.'),
                 ],
               ),
             ),
-            const SizedBox(height: 20),
-            const SectionHeading('Keyingi arxitektura bosqichi', 'PROVIDER LAYER'),
-            const SizedBox(height: 10),
-            const FeatureRow(
-              icon: Icons.extension_outlined,
-              title: 'Provider-independent adapter',
-              desc: 'Provayderga bog‘lanmagan interfeys va test qilinadigan adapter shartnomasi.',
-            ),
-            const FeatureRow(
-              icon: Icons.security_outlined,
-              title: 'Xavfsizlik chegarasi',
-              desc: 'Kalitlarni kodga yozmaslik, loglarda ko‘rsatmaslik va ruxsatlarni alohida tekshirish.',
-            ),
-            const FeatureRow(
-              icon: Icons.speed_rounded,
-              title: 'Limit nazorati',
-              desc: 'Kelajakdagi mos integratsiyalarda kvota va xarajatlarni cheklash.',
-            ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 13),
             const NoticeCard(
-              text: 'Hozircha bu ekranda API key kiritish maydoni ataylab yo‘q. Hech qanday tashqi xizmatga ulanish yoki billing yoqilmaydi.',
+              text: 'Ushbu build’da API kalitini saqlash yoki tashqi so‘rov yuborish hali yoqilmagan. Bu ekranda hech qanday API ishlayapti deb ko‘rsatilmaydi. Keyingi provider bosqichida faqat foydalanuvchi foydalanishga haqli va provayder shartlariga mos xizmatlar ulanadi.',
             ),
           ],
         ),
+      );
+}
+
+class _ApiCapability extends StatelessWidget {
+  const _ApiCapability({required this.icon, required this.title, required this.detail});
+  final IconData icon;
+  final String title;
+  final String detail;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(top: 11),
+        child: Row(children: [
+          Icon(icon, size: 17, color: const Color(0xFFD5AFFF)),
+          const SizedBox(width: 9),
+          Expanded(child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(title, style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w800)),
+              const SizedBox(height: 2),
+              Text(detail, style: const TextStyle(fontSize: 9, color: C.muted)),
+            ],
+          )),
+        ]),
       );
 }
 
