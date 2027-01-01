@@ -21,6 +21,7 @@ class MainActivity : FlutterActivity() {
     private val channelName = "kyron/live_capture"
     private var pendingStart: MethodChannel.Result? = null
     private var methodChannel: MethodChannel? = null
+    private var networkChannel: MethodChannel? = null
 
     private val capturePermission = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
@@ -47,6 +48,13 @@ class MainActivity : FlutterActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         methodChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, channelName)
+        networkChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "kyron/network")
+        networkChannel?.setMethodCallHandler { call, result ->
+            when (call.method) {
+                "getNetworkStatus" -> result.success(readNetworkStatus())
+                else -> result.notImplemented()
+            }
+        }
         methodChannel?.setMethodCallHandler { call, result ->
             when (call.method) {
                 "getNetworkStatus" -> result.success(readNetworkStatus())
@@ -152,6 +160,7 @@ class MainActivity : FlutterActivity() {
         pendingStart?.success(false)
         pendingStart = null
         methodChannel?.setMethodCallHandler(null)
+        networkChannel?.setMethodCallHandler(null)
         super.onDestroy()
     }
 }
