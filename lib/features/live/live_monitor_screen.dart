@@ -17,6 +17,8 @@ class _LiveMonitorScreenState extends State<LiveMonitorScreen> {
   Uint8List? _frame;
   bool _busy = false;
   bool _overlayEnabled = false;
+  bool _ocrBusy = false;
+  String? _recognizedText;
   String? _message;
   Timer? _frameTimer;
 
@@ -95,6 +97,27 @@ class _LiveMonitorScreenState extends State<LiveMonitorScreen> {
     }
   }
 
+  Future<void> _recognizeScreenText() async {
+    if (_ocrBusy || !LiveCaptureBridge.isActive.value) return;
+    setState(() {
+      _ocrBusy = true;
+      _message = null;
+    });
+    try {
+      final text = await LiveCaptureBridge.recognizeLatestFrame();
+      if (!mounted) return;
+      setState(() {
+        _recognizedText = (text == null || text.trim().isEmpty)
+            ? 'Kadrda aniqlanadigan matn topilmadi.'
+            : text.trim();
+      });
+    } catch (error) {
+      if (mounted) setState(() => _message = 'Matnni qurilmada tanishda xatolik: $error');
+    } finally {
+      if (mounted) setState(() => _ocrBusy = false);
+    }
+  }
+
   Future<void> _refreshFrame() async {
     final frame = await LiveCaptureBridge.latestFrame();
     if (mounted && frame != null) setState(() => _frame = frame);
@@ -143,6 +166,42 @@ class _LiveMonitorScreenState extends State<LiveMonitorScreen> {
             ]),
             const SizedBox(height: 8),
             OutlinedButton.icon(
+              onPressed: active && !_ocrBusy ? _recognizeScreenText : null,
+              icon: _ocrBusy
+                  ? const SizedBox(width: 15, height: 15, child: CircularProgressIndicator(strokeWidth: 2))
+                  : const Icon(Icons.document_scanner_outlined),
+              label: Text(_ocrBusy ? 'Matn aniqlanmoqda…' : 'Ekrandagi matnni tanish (offline)'),
+            ),
+            if (_recognizedText != null) ...[
+              const SizedBox(height: 8),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: C.surface,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: C.border),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text('QURILMADA ANIQLANGAN MATN', style: TextStyle(fontSize: 8, letterSpacing: 1.2, fontWeight: FontWeight.w900, color: C.muted)),
+                    const SizedBox(height: 7),
+                    SelectableText(_recognizedText!, style: const TextStyle(fontSize: 11, height: 1.5)),
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: TextButton.icon(
+                        onPressed: () => setState(() => _recognizedText = null),
+                        icon: const Icon(Icons.close_rounded, size: 13),
+                        label: const Text('Tozalash', style: TextStyle(fontSize: 9)),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+            const SizedBox(height: 8),
+            OutlinedButton.icon(
               onPressed: _toggleOverlay,
               icon: Icon(_overlayEnabled ? Icons.visibility_off_rounded : Icons.open_in_new_rounded),
               label: Text(_overlayEnabled ? 'Floating Island’ni o‘chirish' : 'Boshqa ilovalar ustida ko‘rsatish'),
@@ -153,7 +212,7 @@ class _LiveMonitorScreenState extends State<LiveMonitorScreen> {
             _requirement(Icons.notifications_active_outlined, 'Doimiy bildirishnoma', 'Sessiya davomida KYRON foreground service bildirishnomasi ko‘rinadi; unda STOP mavjud.'),
             _requirement(Icons.lock_outline_rounded, 'Kadrlar maxfiyligi', 'Kadrlar faqat qurilma xotirasida vaqtincha ushlanadi va sessiya tugaganda tozalanadi.'),
             const SizedBox(height: 10),
-            const Text('Eslatma: bu modul ekranning kadrini qurilmada ko‘rsatadi. AI orqali tushuntirish yoki bosish/yozish avtomatizatsiyasi alohida ruxsatli bosqich sifatida ulanadi.', style: TextStyle(color: C.muted, fontSize: 10, height: 1.5)),
+            const Text('Matn tanish faqat siz bosganingizda qurilmada ishlaydi; kadrlar serverga yuborilmaydi va tanilgan matn sessiya oynasida vaqtincha turadi. AI izohi yoki ilovalarni boshqarish alohida, aniq ruxsat bilan ulanadi.', style: TextStyle(color: C.muted, fontSize: 10, height: 1.5)),
           ],
         ),
       );
