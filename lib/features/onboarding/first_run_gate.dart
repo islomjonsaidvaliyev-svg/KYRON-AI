@@ -19,7 +19,7 @@ class FirstRunGate extends StatefulWidget {
 
 class _FirstRunGateState extends State<FirstRunGate> {
   static const _completedKey = 'kyron.first_run.completed.v1';
-  final SharedPreferencesAsync _preferences = SharedPreferencesAsync();
+  SharedPreferences? _preferences;
   bool? _completed;
   bool _saving = false;
 
@@ -30,14 +30,22 @@ class _FirstRunGateState extends State<FirstRunGate> {
   }
 
   Future<void> _load() async {
-    final completed = await _preferences.getBool(_completedKey) ?? false;
-    if (mounted) setState(() => _completed = completed);
+    try {
+      final preferences = await SharedPreferences.getInstance();
+      final completed = preferences.getBool(_completedKey) ?? false;
+      if (!mounted) return;
+      _preferences = preferences;
+      setState(() => _completed = completed);
+    } catch (_) {
+      if (mounted) setState(() => _completed = false);
+    }
   }
 
   Future<void> _finish() async {
     if (_saving) return;
     setState(() => _saving = true);
-    await _preferences.setBool(_completedKey, true);
+    final preferences = _preferences ?? await SharedPreferences.getInstance();
+    await preferences.setBool(_completedKey, true);
     if (!mounted) return;
     setState(() {
       _completed = true;
