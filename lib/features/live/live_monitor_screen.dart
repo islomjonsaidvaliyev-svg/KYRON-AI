@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../core/theme/kyron_colors.dart';
 import 'live_capture_bridge.dart';
@@ -13,11 +14,12 @@ class LiveMonitorScreen extends StatefulWidget {
   State<LiveMonitorScreen> createState() => _LiveMonitorScreenState();
 }
 
-class _LiveMonitorScreenState extends State<LiveMonitorScreen> {
+class _LiveMonitorScreenState extends State<LiveMonitorScreen> with WidgetsBindingObserver {
   Uint8List? _frame;
   bool _busy = false;
   bool _overlayEnabled = false;
   bool _ocrBusy = false;
+  bool _frameBusy = false;
   String? _recognizedText;
   String? _message;
   Timer? _frameTimer;
@@ -25,6 +27,7 @@ class _LiveMonitorScreenState extends State<LiveMonitorScreen> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     LiveCaptureBridge.isActive.addListener(_onCaptureChanged);
     LiveCaptureBridge.overlayEnabled.addListener(_onOverlayChanged);
     LiveCaptureBridge.refreshOverlayStatus();
@@ -61,7 +64,22 @@ class _LiveMonitorScreenState extends State<LiveMonitorScreen> {
   }
 
   @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      LiveCaptureBridge.refreshOverlayStatus();
+      LiveCaptureBridge.refreshStatus().then((active) {
+        if (!mounted) return;
+        if (active) _startFramePolling();
+      });
+    } else {
+      _frameTimer?.cancel();
+      _frameTimer = null;
+    }
+  }
+
+  @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     LiveCaptureBridge.isActive.removeListener(_onCaptureChanged);
     LiveCaptureBridge.overlayEnabled.removeListener(_onOverlayChanged);
     _frameTimer?.cancel();
@@ -131,8 +149,26 @@ class _LiveMonitorScreenState extends State<LiveMonitorScreen> {
   }
 
   Future<void> _refreshFrame() async {
-    final frame = await LiveCaptureBridge.latestFrame();
-    if (mounted && frame != null) setState(() => _frame = frame);
+    if (_frameBusy || !LiveCaptureBridge.isActive.value) return;
+    _frameBusy = true;
+    try {
+      final frame = await LiveCaptureBridge.latestFrame();
+      if (mounted && frame != null) setState(() => _frame = frame);
+    } catch (_) {
+      // A transient frame read failure should not terminate the live session.
+    } finally {
+      _frameBusy = false;
+    }
+  }
+
+  Future<void> _copyRecognizedText() async {
+    final text = _recognizedText;
+    if (text == null || text.isEmpty) return;
+    await Clipboard.setData(ClipboardData(text: text));
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Tanilgan matn nusxalandi.')),
+    );
   }
 
   @override
@@ -202,10 +238,20 @@ class _LiveMonitorScreenState extends State<LiveMonitorScreen> {
                     SelectableText(_recognizedText!, style: const TextStyle(fontSize: 11, height: 1.5)),
                     Align(
                       alignment: Alignment.centerRight,
-                      child: TextButton.icon(
-                        onPressed: () => setState(() => _recognizedText = null),
-                        icon: const Icon(Icons.close_rounded, size: 13),
-                        label: const Text('Tozalash', style: TextStyle(fontSize: 9)),
+                      child: Wrap(
+                        spacing: 4,
+                        children: [
+                          TextButton.icon(
+                            onPressed: _copyRecognizedText,
+                            icon: const Icon(Icons.copy_rounded, size: 13),
+                            label: const Text('Nusxalash', style: TextStyle(fontSize: 9)),
+                          ),
+                          TextButton.icon(
+                            onPressed: () => setState(() => _recognizedText = null),
+                            icon: const Icon(Icons.close_rounded, size: 13),
+                            label: const Text('Tozalash', style: TextStyle(fontSize: 9)),
+                          ),
+                        ],
                       ),
                     ),
                   ],
