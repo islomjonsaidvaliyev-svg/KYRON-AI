@@ -44,7 +44,7 @@ void main() {
     expect(find.text('AI PROVIDER NOT CONNECTED'), findsOneWidget);
   });
 
-  testWidgets('Live Island expands and exposes monitor shortcut', (tester) async {
+  testWidgets('Live Island expands and exposes capture and overlay actions', (tester) async {
     await tester.pumpWidget(const MaterialApp(
       home: Scaffold(
         body: Align(
@@ -63,10 +63,11 @@ void main() {
 
     expect(find.text('KYRON LIVE'), findsOneWidget);
     expect(find.text('Live Monitor'), findsOneWidget);
-    expect(find.textContaining('Android Screen Capture'), findsOneWidget);
+    expect(find.text('Ekranni ulash'), findsOneWidget);
+    expect(find.text('Boshqa ilovalarda ko‘rsatish'), findsOneWidget);
   });
 
-  testWidgets('Live Monitor clearly reports screen capture is not active', (tester) async {
+  testWidgets('Live Monitor shows the permission-first inactive screen state', (tester) async {
     await tester.pumpWidget(const MaterialApp(home: LiveMonitorScreen()));
 
     expect(find.text('SCREEN SESSION OFF'), findsOneWidget);
