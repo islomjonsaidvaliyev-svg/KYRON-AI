@@ -233,20 +233,74 @@ class CoreHero extends StatelessWidget {
 }
 
 class ApiStandalonePage extends StatelessWidget { const ApiStandalonePage({super.key});@override Widget build(BuildContext context)=>Scaffold(backgroundColor:C.bg,appBar:AppBar(title:const Text('API Manager'),backgroundColor:C.bg),body:const ApiScreen()); }
-class ApiScreen extends StatefulWidget { const ApiScreen({super.key});@override State<ApiScreen> createState()=>_ApiScreenState(); }
-class _ApiScreenState extends State<ApiScreen>{
- String provider='Google Gemini';bool obscure=true;
- @override Widget build(BuildContext context)=>SingleChildScrollView(padding:const EdgeInsets.all(17),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-  const Text('Cloud ulanish',style:TextStyle(fontSize:24,fontWeight:FontWeight.w900)),
-  const SizedBox(height:5),const Text('AI funksiyalarini yoqish uchun provayder tanlanadi.',style:TextStyle(color:C.muted,fontSize:11)),
-  const SizedBox(height:15),const NoticeCard(text:'DIQQAT: bu hozircha faqat onboarding prototipi. Secure storage va haqiqiy provider adapterlari hali yozilmagan. Haqiqiy API kalitingizni bu versiyaga kiritmang.'),
-  const SizedBox(height:19),const SectionHeading('Provayder tanlang','MODEL PROVIDER'),const SizedBox(height:10),
-  Wrap(spacing:7,runSpacing:7,children:['Google Gemini','OpenAI','Anthropic Claude','xAI Grok','DeepSeek','OpenRouter','Groq','Custom API'].map((p)=>ChoiceChip(label:Text(p),selected:provider==p,onSelected:(_)=>setState(()=>provider=p),selectedColor:C.deep,side:BorderSide(color:provider==p?C.violet:C.border))).toList()),
-  const SizedBox(height:18),const FeatureRow(icon:Icons.alt_route_rounded,title:'Smart model routing',desc:'Vazifa turiga qarab mos cloud modelni tanlash.'),
-  const FeatureRow(icon:Icons.speed_rounded,title:'Quota va fallback',desc:'Bepul limit tugasa, pullik billing yoqilmasdan to‘xtash.'),
-  const FeatureRow(icon:Icons.lock_outline_rounded,title:'Secure credential vault',desc:'Kalitlar Android secure storage orqali shifrlab saqlanishi rejalashtirilgan.'),
-  const SizedBox(height:12),SizedBox(width:double.infinity,child:FilledButton.icon(onPressed:()=>toast(context,'Ulanish backend va secure storage tayyor bo‘lgach faollashadi.'),icon:const Icon(Icons.verified_user_outlined),label:const Text('Ulanishni tekshirish'),style:FilledButton.styleFrom(backgroundColor:C.violet,padding:const EdgeInsets.symmetric(vertical:14)))),
- ]));
+class ApiScreen extends StatelessWidget {
+  const ApiScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) => SingleChildScrollView(
+        padding: const EdgeInsets.all(17),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text('Cloud ulanish',
+                style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900)),
+            const SizedBox(height: 6),
+            const Text(
+              'Tashqi AI provayderlar ushbu build’da faollashtirilmagan.',
+              style: TextStyle(color: C.muted, fontSize: 11),
+            ),
+            const SizedBox(height: 16),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(15),
+              decoration: BoxDecoration(
+                color: C.amber.withValues(alpha: .07),
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: C.amber.withValues(alpha: .24)),
+              ),
+              child: const Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(Icons.lock_outline_rounded, color: C.amber, size: 20),
+                  SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      'KYRON hozircha API kalitlarini qabul qilmaydi yoki tashqi AI xizmatlariga so‘rov yubormaydi. Bu build’da lokal chat tarixi va interfeys ishlaydi; AI javoblari yaratilmaydi.',
+                      style: TextStyle(
+                        color: Color(0xFFD4C5AF),
+                        fontSize: 11,
+                        height: 1.55,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 20),
+            const SectionHeading('Keyingi arxitektura bosqichi', 'PROVIDER LAYER'),
+            const SizedBox(height: 10),
+            const FeatureRow(
+              icon: Icons.extension_outlined,
+              title: 'Provider-independent adapter',
+              desc: 'Provayderga bog‘lanmagan interfeys va test qilinadigan adapter shartnomasi.',
+            ),
+            const FeatureRow(
+              icon: Icons.security_outlined,
+              title: 'Xavfsizlik chegarasi',
+              desc: 'Kalitlarni kodga yozmaslik, loglarda ko‘rsatmaslik va ruxsatlarni alohida tekshirish.',
+            ),
+            const FeatureRow(
+              icon: Icons.speed_rounded,
+              title: 'Limit nazorati',
+              desc: 'Kelajakdagi mos integratsiyalarda kvota va xarajatlarni cheklash.',
+            ),
+            const SizedBox(height: 14),
+            const NoticeCard(
+              text: 'Hozircha bu ekranda API key kiritish maydoni ataylab yo‘q. Hech qanday tashqi xizmatga ulanish yoki billing yoqilmaydi.',
+            ),
+          ],
+        ),
+      );
 }
 
 class WorkspaceScreen extends StatelessWidget{
