@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 
 import '../../core/theme/kyron_colors.dart';
 import 'live_capture_bridge.dart';
@@ -269,21 +268,23 @@ class _LiveStatusDot extends StatelessWidget {
   final bool active;
 
   @override
-  Widget build(BuildContext context) {
-    final dot = Container(
+  Widget build(BuildContext context) => Container(
         width: 7,
         height: 7,
         decoration: BoxDecoration(
           color: active ? const Color(0xFF68D6A4) : C.muted,
           shape: BoxShape.circle,
+          boxShadow: active
+              ? [
+                  BoxShadow(
+                    color: const Color(0xFF68D6A4).withValues(alpha: .55),
+                    blurRadius: 9,
+                    spreadRadius: 1,
+                  ),
+                ]
+              : const [],
         ),
       );
-    return MediaQuery.of(context).disableAnimations
-        ? dot
-        : dot.animate(
-            onPlay: (controller) => controller.repeat(reverse: true),
-          ).fade(begin: .45, end: 1, duration: 900.ms);
-  }
 }
 
 class _IslandAction extends StatelessWidget {
