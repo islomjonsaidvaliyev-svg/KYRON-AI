@@ -37,3 +37,8 @@ An optional IslandOverlayService uses Android TYPE_APPLICATION_OVERLAY after the
 
 ## Motion and performance
 The Live Island uses a short animated expansion, a restrained pulse, and an explicit reduced-motion branch. Keep animation controllers scoped to visible widgets, dispose them, and profile frame pacing on representative Android devices before making performance claims.
+
+
+## Network awareness
+
+KYRON's Android network indicator uses ConnectivityManager and NetworkCapabilities. It reports an internet connection only when Android marks the active network as validated, rather than treating Wi-Fi/mobile transport as proof of internet access. The app refreshes on foreground resume and periodically while open. This is a device-level reachability signal, not a guarantee that a particular AI provider or website is reachable; each provider request still needs its own timeout, error handling, and connection test. The indicator also exposes transport and metered status without reading SSIDs or other identifying network details.
