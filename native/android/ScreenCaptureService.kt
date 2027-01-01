@@ -53,6 +53,10 @@ class ScreenCaptureService : Service() {
             }
             ACTION_START -> {
                 if (isActive) return START_NOT_STICKY
+                // A stopped service instance may be started again; reset its one-shot cleanup guard.
+                stopping.set(false)
+                lastFrameAtMs = 0L
+                latestFrame = null
                 val resultCode = intent.getIntExtra(EXTRA_RESULT_CODE, 0)
                 val data = if (Build.VERSION.SDK_INT >= 33) {
                     intent.getParcelableExtra(EXTRA_DATA, Intent::class.java)
