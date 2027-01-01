@@ -1,11 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:kyron_ai/features/chat/chat_history_store.dart';
 import 'package:kyron_ai/features/chat/chat_screen.dart';
 import 'package:kyron_ai/features/tools/offline_tools_screen.dart';
 import 'package:kyron_ai/main.dart';
 
 void main() {
+  setUp(() {
+    SharedPreferences.setMockInitialValues(<String, Object>{
+      'kyron.first_run.completed.v1': true,
+    });
+  });
   test('local tasks round-trip through JSON', () {
     final original = LocalTask(title: 'Vazifani tugatish', done: true);
     final restored = LocalTask.fromJson(original.toJson());
