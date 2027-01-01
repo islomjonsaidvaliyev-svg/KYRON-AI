@@ -4,6 +4,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:kyron_ai/features/chat/chat_history_store.dart';
 import 'package:kyron_ai/features/chat/chat_screen.dart';
 import 'package:kyron_ai/features/tools/offline_tools_screen.dart';
+import 'package:kyron_ai/features/live/kyron_live_island.dart';
+import 'package:kyron_ai/features/live/live_monitor_screen.dart';
 import 'package:kyron_ai/main.dart';
 
 void main() {
@@ -40,6 +42,35 @@ void main() {
     expect(find.text('Boshqaruv markazi'), findsWidgets);
     expect(find.text('KYRON NEURAL CORE'), findsOneWidget);
     expect(find.text('AI PROVIDER NOT CONNECTED'), findsOneWidget);
+  });
+
+  testWidgets('Live Island expands and exposes monitor shortcut', (tester) async {
+    await tester.pumpWidget(const MaterialApp(
+      home: Scaffold(
+        body: Align(
+          alignment: Alignment.bottomRight,
+          child: KyronLiveIsland(
+            onOpenVoice: _noop,
+            onOpenChat: _noop,
+            onOpenMonitor: _noop,
+          ),
+        ),
+      ),
+    ));
+
+    await tester.tap(find.text('LIVE'));
+    await tester.pump(const Duration(milliseconds: 400));
+
+    expect(find.text('KYRON LIVE'), findsOneWidget);
+    expect(find.text('Live Monitor'), findsOneWidget);
+    expect(find.textContaining('Android Screen Capture'), findsOneWidget);
+  });
+
+  testWidgets('Live Monitor clearly reports screen capture is not active', (tester) async {
+    await tester.pumpWidget(const MaterialApp(home: LiveMonitorScreen()));
+
+    expect(find.text('SCREEN SESSION OFF'), findsOneWidget);
+    expect(find.textContaining('repository’da Android native platform papkasi mavjud emas'), findsOneWidget);
   });
 
   testWidgets('dashboard quick action opens the chat section', (tester) async {
