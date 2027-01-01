@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
 import '../../core/theme/kyron_colors.dart';
+import 'live_capture_bridge.dart';
 
 class KyronLiveIsland extends StatefulWidget {
   const KyronLiveIsland({
@@ -85,7 +86,10 @@ class _KyronLiveIslandState extends State<KyronLiveIsland>
                                 ),
                               ),
                             ),
-                            _LiveStatusDot(),
+                            ValueListenableBuilder<bool>(
+                              valueListenable: LiveCaptureBridge.isActive,
+                              builder: (context, active, _) => _LiveStatusDot(active: active),
+                            ),
                           ],
                         ),
                         const SizedBox(height: 8),
@@ -191,14 +195,16 @@ class _KyronLiveIslandState extends State<KyronLiveIsland>
 }
 
 class _LiveStatusDot extends StatelessWidget {
-  const _LiveStatusDot();
+  const _LiveStatusDot({required this.active});
+
+  final bool active;
 
   @override
   Widget build(BuildContext context) => Container(
         width: 7,
         height: 7,
         decoration: const BoxDecoration(
-          color: Color(0xFF68D6A4),
+          color: active ? Color(0xFF68D6A4) : C.muted,
           shape: BoxShape.circle,
         ),
       ).animate(
