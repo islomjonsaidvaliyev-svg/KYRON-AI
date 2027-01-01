@@ -186,10 +186,10 @@ class HomeScreen extends StatelessWidget {
  const HomeScreen({super.key,required this.onNavigate});
  final ValueChanged<int> onNavigate;
  @override Widget build(BuildContext context) {
-  final w=MediaQuery.sizeOf(context).width;final cols=w>1050?4:w>650?3:2;final reducedMotion=MediaQuery.of(context).disableAnimations;
+  final w=MediaQuery.sizeOf(context).width;final cols=w>1050?4:w>650?3:2;
   return SingleChildScrollView(padding:const EdgeInsets.fromLTRB(17,12,17,28),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
    Row(children:[const Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text('Boshqaruv markazi',style:TextStyle(fontSize:24,fontWeight:FontWeight.w900,letterSpacing:-.7)),SizedBox(height:5),Text('Bugungi ishlaringizni bitta markazdan boshqaring.',style:TextStyle(color:C.muted,fontSize:11))])),GlassButton(icon:Icons.add_rounded,onTap:()=>toast(context,'Vidjetlarni moslashtirish moduli keyingi bosqichda.'))]),
-   const SizedBox(height:19),reducedMotion?const CoreHero():const CoreHero().animate().fadeIn(duration:600.ms).slideY(begin:.08,end:0),
+   const SizedBox(height:19),const CoreHero(),
    const SizedBox(height:21),const SectionHeading('Tezkor ishga tushirish','QUICK ACTIONS'),const SizedBox(height:11),
    GridView.count(shrinkWrap:true,physics:const NeverScrollableScrollPhysics(),crossAxisCount:cols,crossAxisSpacing:9,mainAxisSpacing:9,childAspectRatio:w<390?1.25:1.48,children: [
     QuickCard(icon:Icons.chat_bubble_outline_rounded,title:'Yangi chat',desc:'AI suhbat',color:C.violet,onTap:()=>onNavigate(1)),
