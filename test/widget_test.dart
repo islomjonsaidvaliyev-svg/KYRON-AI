@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kyron_ai/features/chat/chat_history_store.dart';
 import 'package:kyron_ai/features/chat/chat_screen.dart';
 import 'package:kyron_ai/main.dart';
 
@@ -23,34 +24,74 @@ void main() {
     await tester.tap(find.text('Yangi chat'));
     await tester.pump(const Duration(milliseconds: 450));
 
-    expect(find.text('Chief Agent'), findsOneWidget);
+    expect(find.text('KYRON Chat'), findsOneWidget);
     expect(find.text('Nimani birgalikda bajaramiz?'), findsOneWidget);
   });
 
-  testWidgets('chat accepts a message without fabricating an AI response', (tester) async {
-    await tester.pumpWidget(const TestChatHost());
+  testWidgets('chat stores a message without fabricating an AI response', (tester) async {
+    final store = _MemoryChatHistoryStore();
+    await tester.pumpWidget(TestChatHost(store: store));
     await tester.pump();
 
     expect(find.text('Nimani birgalikda bajaramiz?'), findsOneWidget);
     await tester.enterText(find.byType(TextField), 'Salom KYRON');
-    await tester.tap(find.byTooltip('Xabar yuborish'));
+    await tester.tap(find.byTooltip('Xabarni saqlash'));
     await tester.pumpAndSettle();
 
     expect(find.text('Salom KYRON'), findsOneWidget);
     expect(find.textContaining('soxta AI javobini'), findsOneWidget);
+    expect(store.messages.where((message) => message.role == 'user').length, 1);
+  });
 
+  testWidgets('chat restores previously saved messages', (tester) async {
+    final store = _MemoryChatHistoryStore()
+      ..messages = <ChatMessageRecord>[
+        ChatMessageRecord(
+          text: 'Oldindan saqlangan xabar',
+          role: 'user',
+          createdAt: DateTime(2026, 12, 31, 12),
+        ),
+      ];
+
+    await tester.pumpWidget(TestChatHost(store: store));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Oldindan saqlangan xabar'), findsOneWidget);
   });
 }
 
 class TestChatHost extends StatelessWidget {
-  const TestChatHost({super.key});
+  const TestChatHost({super.key, required this.store});
+
+  final ChatHistoryStore store;
 
   @override
-  Widget build(BuildContext context) => const MaterialApp(
+  Widget build(BuildContext context) => MaterialApp(
         home: Scaffold(
-          body: ChatScreen(onConnectProvider: _noop),
+          body: ChatScreen(
+            onConnectProvider: _noop,
+            historyStore: store,
+          ),
         ),
       );
+}
+
+class _MemoryChatHistoryStore implements ChatHistoryStore {
+  List<ChatMessageRecord> messages = <ChatMessageRecord>[];
+
+  @override
+  Future<List<ChatMessageRecord>> load() async =>
+      List<ChatMessageRecord>.of(messages);
+
+  @override
+  Future<void> save(List<ChatMessageRecord> value) async {
+    messages = List<ChatMessageRecord>.of(value);
+  }
+
+  @override
+  Future<void> clear() async {
+    messages.clear();
+  }
 }
 
 void _noop() {}
