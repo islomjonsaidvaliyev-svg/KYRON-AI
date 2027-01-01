@@ -131,27 +131,27 @@ class _VoiceStudioScreenState extends State<VoiceStudioScreen> {
 
   Future<void> _runLocalCommand(String phrase) async {
     final command = phrase.toLowerCase().trim();
-    if (command.contains('chatni och') || command.contains('chatni ochir')) {
+    if (command.contains('chatni och') || command.contains('чатни оч') || command.contains('open chat') || command.contains('открой чат')) {
       widget.onNavigate(1);
       return;
     }
-    if (command.contains('ovoz studiyasini och') || command.contains('voice studioni och')) {
+    if (command.contains('ovoz studiyasini och') || command.contains('voice studioni och') || command.contains('open voice studio') || command.contains('открой голосовую студию')) {
       widget.onNavigate(2);
       return;
     }
-    if (command.contains('vazifalarni och') || command.contains('task manager')) {
+    if (command.contains('vazifalarni och') || command.contains('вазифаларни оч') || command.contains('task manager') || command.contains('open tasks') || command.contains('открой задачи')) {
       widget.onNavigate(27);
       return;
     }
-    if (command.contains('vositalarni och') || command.contains('offline tools')) {
+    if (command.contains('vositalarni och') || command.contains('offline tools') || command.contains('open tools') || command.contains('открой инструменты')) {
       widget.onNavigate(5);
       return;
     }
-    if (command.contains('api manager')) {
+    if (command.contains('api manager') || command.contains('open api manager')) {
       widget.onNavigate(18);
       return;
     }
-    if (command.contains('sozlamalarni och')) {
+    if (command.contains('sozlamalarni och') || command.contains('настройки открой') || command.contains('open settings')) {
       widget.onNavigate(22);
       return;
     }
@@ -160,8 +160,9 @@ class _VoiceStudioScreenState extends State<VoiceStudioScreen> {
       'vazifa qo‘sh',
       "vazifa qo'sh",
       'vazifa yarat',
-      'eslatma qo‘sh',
-      "eslatma qo'sh",
+      'задачу добавь',
+      'add task',
+      'добавь задачу',
     ];
     for (final prefix in addPrefixes) {
       if (command.startsWith(prefix)) {
