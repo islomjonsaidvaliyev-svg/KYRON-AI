@@ -67,6 +67,24 @@ jobs:
           manifest.write_text(content)
           PY
 
+      - name: Configure on-device ML Kit text recognition
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          candidates = [Path("android/app/build.gradle.kts"), Path("android/app/build.gradle")]
+          gradle = next((p for p in candidates if p.exists()), None)
+          if gradle is None:
+              raise SystemExit("Android app Gradle file was not generated")
+          content = gradle.read_text()
+          if "com.google.mlkit:text-recognition" not in content:
+              dependency = '    implementation("com.google.mlkit:text-recognition:16.0.1")\\n' if gradle.suffix == ".kts" else "    implementation 'com.google.mlkit:text-recognition:16.0.1'\\n"
+              if "dependencies {" not in content:
+                  raise SystemExit("Gradle dependencies block not found")
+              content = content.replace("dependencies {", "dependencies {\\n" + dependency, 1)
+              gradle.write_text(content)
+          PY
+
       - name: Install dependencies
         run: flutter pub get
 
