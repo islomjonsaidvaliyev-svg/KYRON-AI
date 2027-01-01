@@ -18,6 +18,8 @@ void main() {
     await tester.pumpWidget(const KyronApp());
     await tester.pump(const Duration(milliseconds: 650));
 
+    await tester.ensureVisible(find.text('Yangi chat'));
+    await tester.pumpAndSettle(const Duration(milliseconds: 30));
     await tester.tap(find.text('Yangi chat'));
     await tester.pump(const Duration(milliseconds: 450));
 
