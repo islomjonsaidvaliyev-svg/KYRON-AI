@@ -2,6 +2,10 @@ package com.kyronai.kyron_ai
 
 import android.content.Intent
 import android.net.Uri
+import android.graphics.BitmapFactory
+import com.google.mlkit.vision.common.InputImage
+import com.google.mlkit.vision.text.TextRecognition
+import com.google.mlkit.vision.text.latin.TextRecognizerOptions
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.provider.Settings
@@ -85,6 +89,30 @@ class MainActivity : FlutterActivity() {
                     result.success(stopService(Intent(this, IslandOverlayService::class.java)))
                 }
                 "getLatestFrame" -> result.success(ScreenCaptureService.latestFrame)
+                "recognizeLatestFrame" -> {
+                    val bytes = ScreenCaptureService.latestFrame
+                    if (bytes == null) {
+                        result.error("NO_FRAME", "Avval ekran sessiyasini boshlang va kadr kelishini kuting.", null)
+                    } else {
+                        val bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+                        if (bitmap == null) {
+                            result.error("FRAME_DECODE_FAILED", "Ekran kadri o‘qilmadi.", null)
+                        } else {
+                            val recognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
+                            recognizer.process(InputImage.fromBitmap(bitmap, 0))
+                                .addOnSuccessListener { visionText ->
+                                    result.success(visionText.text)
+                                }
+                                .addOnFailureListener { error ->
+                                    result.error("OCR_FAILED", error.localizedMessage, null)
+                                }
+                                .addOnCompleteListener {
+                                    recognizer.close()
+                                    bitmap.recycle()
+                                }
+                        }
+                    }
+                }
                 else -> result.notImplemented()
             }
         }
