@@ -1,5 +1,3 @@
-import 'dart:ui';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
@@ -163,7 +161,7 @@ class _KyronLiveIslandState extends State<KyronLiveIsland>
                   ),
                   const SizedBox(width: 8),
                   const Text(
-                    'KYRON',
+                    'LIVE',
                     style: TextStyle(
                       fontSize: 9,
                       fontWeight: FontWeight.w900,
