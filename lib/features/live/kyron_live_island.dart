@@ -85,7 +85,7 @@ class _KyronLiveIslandState extends State<KyronLiveIsland>
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Row(
+                        Row(
                           children: [
                             Icon(Icons.auto_awesome, color: Color(0xFFD8B5FF), size: 16),
                             SizedBox(width: 7),
