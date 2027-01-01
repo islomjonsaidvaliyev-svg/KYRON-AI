@@ -2,9 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kyron_ai/features/chat/chat_history_store.dart';
 import 'package:kyron_ai/features/chat/chat_screen.dart';
+import 'package:kyron_ai/features/tools/offline_tools_screen.dart';
 import 'package:kyron_ai/main.dart';
 
 void main() {
+  test('local tasks round-trip through JSON', () {
+    final original = LocalTask(title: 'Vazifani tugatish', done: true);
+    final restored = LocalTask.fromJson(original.toJson());
+    expect(restored.title, original.title);
+    expect(restored.done, isTrue);
+  });
+
   test('chat history records round-trip through JSON', () {
     final original = ChatMessageRecord(
       text: 'Sinov xabari',
