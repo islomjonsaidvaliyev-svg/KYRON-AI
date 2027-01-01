@@ -26,20 +26,38 @@ jobs:
       - name: Generate Android platform scaffold
         run: flutter create --platforms=android --org com.kyronai --project-name kyron_ai .
 
-      - name: Add Android runtime permissions
+      - name: Install KYRON native Android capture module
         run: |
           python3 - <<'PY'
           from pathlib import Path
-          manifest = Path("android/app/src/main/AndroidManifest.xml")
-          text = manifest.read_text()
+          import shutil
+
+          root = Path("android/app/src/main")
+          kotlin_dir = root / "kotlin/com/kyronai/kyron_ai"
+          kotlin_dir.mkdir(parents=True, exist_ok=True)
+          shutil.copyfile("native/android/MainActivity.kt", kotlin_dir / "MainActivity.kt")
+          shutil.copyfile("native/android/ScreenCaptureService.kt", kotlin_dir / "ScreenCaptureService.kt")
+
+          manifest = root / "AndroidManifest.xml"
+          content = manifest.read_text()
           permissions = [
               '    <uses-permission android:name="android.permission.INTERNET" />',
               '    <uses-permission android:name="android.permission.RECORD_AUDIO" />',
+              '    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />',
+              '    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />',
+              '    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />',
           ]
           for permission in permissions:
-              if permission not in text:
-                  text = text.replace("    <application", permission + "\n    <application", 1)
-          manifest.write_text(text)
+              if permission not in content:
+                  content = content.replace("    <application", permission + "\\n    <application", 1)
+
+          service = """        <service
+              android:name="com.kyronai.kyron_ai.ScreenCaptureService"
+              android:exported="false"
+              android:foregroundServiceType="mediaProjection" />"""
+          if "ScreenCaptureService" not in content:
+              content = content.replace("    </application>", service + "\\n    </application>")
+          manifest.write_text(content)
           PY
 
       - name: Install dependencies
