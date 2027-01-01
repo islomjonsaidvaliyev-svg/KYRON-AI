@@ -85,7 +85,7 @@ class _KyronLiveIslandState extends State<KyronLiveIsland>
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Row(
+                        const Row(
                           children: [
                             Icon(Icons.auto_awesome, color: Color(0xFFD8B5FF), size: 16),
                             SizedBox(width: 7),
@@ -163,7 +163,7 @@ class _KyronLiveIslandState extends State<KyronLiveIsland>
                               }
                               return;
                             }
-                            final started = await LiveCaptureBridge.startOverlay();
+                            final started = await LiveCaptureBridge.startIslandOverlay();
                             if (!started && context.mounted) {
                               ScaffoldMessenger.of(context).showSnackBar(
                                 const SnackBar(content: Text('Tashqi Live Island ishga tushmadi.')),
