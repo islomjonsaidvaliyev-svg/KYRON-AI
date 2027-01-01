@@ -65,6 +65,8 @@ void main() {
     expect(find.text('Live Monitor'), findsOneWidget);
     expect(find.text('Ekranni ulash'), findsOneWidget);
     expect(find.text('Boshqa ilovalarda ko‘rsatish'), findsOneWidget);
+    expect(find.text('FOCUS TIMER'), findsOneWidget);
+    expect(find.text('25:00'), findsOneWidget);
   });
 
   testWidgets('Live Monitor shows the permission-first inactive screen state', (tester) async {
