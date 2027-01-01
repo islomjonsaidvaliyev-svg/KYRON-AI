@@ -22,12 +22,24 @@
 - [x] Clear-conversation confirmation
 - [x] Explicit provider-not-connected state; no fabricated AI answer
 - [x] Chat widget regression test added
-- [ ] Persistent chat history and search
-- [ ] Real cloud chat, streaming, cancellation and quota controls
-- [ ] Markdown and syntax-highlighted code rendering
 
-## Stage 4 — Real functionality (not yet implemented)
+## Stage 4 — Motion system foundation
+- [x] Shared motion tokens and easing curves
+- [x] Reusable press-scale interaction
+- [x] Reduced-motion preference support
+- [x] Animated navigation transitions and sidebar selection
+- [x] Animated quick-action cards with real navigation
+- [x] Workspace shortcut cards with real navigation
+- [x] Orb repaint isolation
+- [x] Motion system documented in docs/MOTION_SYSTEM.md
+- [x] Quick-action navigation regression test added
+- [ ] Profile-mode performance validation on a physical Android device
+- [ ] Orb voice/chat state animations (Listening, Thinking, Responding)
+
+## Stage 5 — Real functionality (not yet implemented)
+- [ ] Persistent chat history and search
 - [ ] Encrypted API credential storage and provider adapters
+- [ ] Real cloud chat, streaming, cancellation and quota controls
 - [ ] Agent orchestration and per-agent permissions
 - [ ] SQLite persistence and user-approved memory
 - [ ] Workflow engine with approval gates
@@ -36,7 +48,7 @@
 - [ ] Security audit, integration tests and signed APK
 
 ## Verification status
-The previous GitHub Actions run failed in the widget test due to test-view API incompatibilities. The test was simplified to avoid those APIs and a chat interaction regression test was added. A successful run for the latest commits has not yet been confirmed; do not treat the current code as CI-verified.
+A previous CI run failed in the widget test due to test-view API incompatibilities. The test was simplified and additional chat/quick-action interaction coverage was added. The latest code has not yet been confirmed by a successful GitHub Actions run. Physical-device frame pacing has not been measured; no 60 FPS guarantee is claimed.
 
 ## Truthful status
-KYRON currently has a navigable Flutter shell and a dedicated local chat-interface foundation. Chat messages are only held in memory for the current screen session; no real AI provider is connected and no assistant inference is performed. Most of the 34 sections remain module shells. The API onboarding screen is a prototype and must not be used to enter real secrets. No production backend, Android device-control service or signed APK has been delivered yet.
+KYRON currently has a navigable Flutter shell, a dedicated local chat-interface foundation, and an initial reusable motion system. Chat messages are only held in memory for the current screen session; no real AI provider is connected and no assistant inference is performed. Most of the 34 sections remain module shells. The API onboarding screen is a prototype and must not be used to enter real secrets. No production backend, Android device-control service or signed APK has been delivered yet.
