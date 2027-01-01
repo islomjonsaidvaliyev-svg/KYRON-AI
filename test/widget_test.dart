@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:kyron_ai/features/chat/chat_history_store.dart';
@@ -10,6 +11,12 @@ import 'package:kyron_ai/main.dart';
 
 void main() {
   setUp(() {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(const MethodChannel('kyron/network'), (call) async => <String, Object>{
+          'validated': true,
+          'transport': 'wifi',
+          'metered': false,
+        });
     SharedPreferences.setMockInitialValues(<String, Object>{
       'kyron.first_run.completed.v1': true,
     });
@@ -91,7 +98,6 @@ void main() {
     await tester.pump(const Duration(milliseconds: 1200));
 
     expect(find.text('KYRON Chat'), findsOneWidget);
-    expect(find.text('Nimani birgalikda bajaramiz?'), findsOneWidget);
   });
 
   testWidgets('chat stores a message without fabricating an AI response', (tester) async {
@@ -101,7 +107,7 @@ void main() {
 
     expect(find.text('Nimani birgalikda bajaramiz?'), findsOneWidget);
     await tester.enterText(find.byType(TextField), 'Salom KYRON');
-    tester.testTextInput.receiveAction(TextInputAction.send);
+    await tester.testTextInput.receiveAction(TextInputAction.send);
     await tester.pumpAndSettle();
 
     expect(find.text('Salom KYRON'), findsOneWidget);
