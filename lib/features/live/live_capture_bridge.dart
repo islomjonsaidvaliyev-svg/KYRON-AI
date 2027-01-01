@@ -54,6 +54,46 @@ class LiveCaptureBridge {
     }
   }
 
+  static Future<bool> hasOverlayPermission() async {
+    if (!isSupported) return false;
+    try {
+      return await _channel.invokeMethod<bool>('hasOverlayPermission') ?? false;
+    } on PlatformException {
+      return false;
+    } on MissingPluginException {
+      return false;
+    }
+  }
+
+  static Future<bool> requestOverlayPermission() async {
+    if (!isSupported) return false;
+    try {
+      return await _channel.invokeMethod<bool>('requestOverlayPermission') ?? false;
+    } on PlatformException {
+      return false;
+    }
+  }
+
+  static Future<bool> startIslandOverlay() async {
+    if (!isSupported) return false;
+    try {
+      return await _channel.invokeMethod<bool>('startIslandOverlay') ?? false;
+    } on PlatformException {
+      return false;
+    }
+  }
+
+  static Future<void> stopIslandOverlay() async {
+    if (!isSupported) return;
+    try {
+      await _channel.invokeMethod<bool>('stopIslandOverlay');
+    } on PlatformException {
+      // The overlay may already be closed.
+    } on MissingPluginException {
+      // Non-Android builds do not have the native overlay service.
+    }
+  }
+
   static Future<Uint8List?> latestFrame() async {
     if (!isSupported) return null;
     try {
