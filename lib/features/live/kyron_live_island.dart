@@ -203,8 +203,8 @@ class _LiveStatusDot extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         width: 7,
         height: 7,
-        decoration: const BoxDecoration(
-          color: active ? Color(0xFF68D6A4) : C.muted,
+        decoration: BoxDecoration(
+          color: active ? const Color(0xFF68D6A4) : C.muted,
           shape: BoxShape.circle,
         ),
       ).animate(
