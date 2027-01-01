@@ -68,6 +68,14 @@ class OfflineToolsScreen extends StatefulWidget {
 class _OfflineToolsScreenState extends State<OfflineToolsScreen> {
   final _store = LocalTaskStore();
   final _input = TextEditingController();
+  final _noteInput = TextEditingController();
+  final _aInput = TextEditingController();
+  final _bInput = TextEditingController();
+  final _preferences = SharedPreferencesAsync();
+  static const _notesKey = 'kyron.local.notes.v1';
+  List<String> _notes = <String>[];
+  String _operator = '+';
+  String _calculationResult = '—';
   List<LocalTask> _tasks = <LocalTask>[];
   bool _loading = true;
 
@@ -78,10 +86,14 @@ class _OfflineToolsScreenState extends State<OfflineToolsScreen> {
   }
 
   Future<void> _load() async {
-    final tasks = await _store.load();
+    final values = await Future.wait<Object?>([
+      _store.load(),
+      _preferences.getStringList(_notesKey),
+    ]);
     if (!mounted) return;
     setState(() {
-      _tasks = tasks;
+      _tasks = values[0] as List<LocalTask>;
+      _notes = (values[1] as List<String>?) ?? <String>[];
       _loading = false;
     });
   }
@@ -107,6 +119,41 @@ class _OfflineToolsScreenState extends State<OfflineToolsScreen> {
     await _store.save(next);
   }
 
+  Future<void> _saveNote() async {
+    final note = _noteInput.text.trim();
+    if (note.isEmpty) return;
+    final next = <String>[note, ..._notes];
+    setState(() { _notes = next; _noteInput.clear(); });
+    await _preferences.setStringList(_notesKey, next.take(100).toList());
+  }
+
+  Future<void> _deleteNote(int index) async {
+    final next = List<String>.of(_notes)..removeAt(index);
+    setState(() => _notes = next);
+    await _preferences.setStringList(_notesKey, next);
+  }
+
+  void _calculate() {
+    final a = double.tryParse(_aInput.text.trim());
+    final b = double.tryParse(_bInput.text.trim());
+    if (a == null || b == null) {
+      setState(() => _calculationResult = 'Raqam kiriting');
+      return;
+    }
+    if (_operator == '/' && b == 0) {
+      setState(() => _calculationResult = 'Nolga bo‘lish mumkin emas');
+      return;
+    }
+    final result = switch (_operator) {
+      '+' => a + b,
+      '−' => a - b,
+      '×' => a * b,
+      '/' => a / b,
+      _ => 0.0,
+    };
+    setState(() => _calculationResult = result.toString());
+  }
+
   Future<void> _delete(int index) async {
     final next = List<LocalTask>.of(_tasks)..removeAt(index);
     setState(() => _tasks = next);
@@ -116,6 +163,9 @@ class _OfflineToolsScreenState extends State<OfflineToolsScreen> {
   @override
   void dispose() {
     _input.dispose();
+    _noteInput.dispose();
+    _aInput.dispose();
+    _bInput.dispose();
     super.dispose();
   }
 
@@ -198,17 +248,60 @@ class _OfflineToolsScreenState extends State<OfflineToolsScreen> {
             ),
           ),
           const SizedBox(height: 12),
-          const _OfflineToolTile(
-            icon: Icons.calculate_outlined,
-            title: 'Kalkulyator',
-            description: 'Oddiy hisob-kitoblar uchun qurilma kalkulyatoridan foydalaning.',
-            action: 'Android kalkulyatori bilan ishlaydi',
+          Container(
+            padding: const EdgeInsets.all(14),
+            margin: const EdgeInsets.only(bottom: 10),
+            decoration: BoxDecoration(
+              color: C.surface,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: C.border),
+            ),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              const Text('Kalkulyator', style: TextStyle(fontWeight: FontWeight.w800)),
+              const SizedBox(height: 10),
+              Row(children: [
+                Expanded(child: TextField(controller: _aInput, keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: true), decoration: const InputDecoration(labelText: 'A', border: OutlineInputBorder(), isDense: true))),
+                const SizedBox(width: 7),
+                DropdownButton<String>(value: _operator, items: const [
+                  DropdownMenuItem(value: '+', child: Text('+')),
+                  DropdownMenuItem(value: '−', child: Text('−')),
+                  DropdownMenuItem(value: '×', child: Text('×')),
+                  DropdownMenuItem(value: '/', child: Text('/')),
+                ], onChanged: (value) => setState(() => _operator = value ?? '+')),
+                const SizedBox(width: 7),
+                Expanded(child: TextField(controller: _bInput, keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: true), decoration: const InputDecoration(labelText: 'B', border: OutlineInputBorder(), isDense: true))),
+                IconButton.filled(onPressed: _calculate, icon: const Icon(Icons.calculate_rounded), style: IconButton.styleFrom(backgroundColor: C.violet)),
+              ]),
+              const SizedBox(height: 8),
+              Text('Natija: $_calculationResult', style: const TextStyle(color: Color(0xFFD5AFFF), fontSize: 12, fontWeight: FontWeight.w800)),
+            ]),
           ),
-          const _OfflineToolTile(
-            icon: Icons.note_alt_outlined,
-            title: 'Lokal eslatmalar',
-            description: 'Keyingi kichik bosqichda matnli eslatmalarni ham shu yerda saqlaymiz.',
-            action: 'Rejada',
+          Container(
+            padding: const EdgeInsets.all(14),
+            margin: const EdgeInsets.only(bottom: 10),
+            decoration: BoxDecoration(
+              color: C.surface,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: C.border),
+            ),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              const Text('Lokal eslatmalar', style: TextStyle(fontWeight: FontWeight.w800)),
+              const SizedBox(height: 10),
+              Row(children: [
+                Expanded(child: TextField(controller: _noteInput, minLines: 1, maxLines: 3, onSubmitted: (_) => _saveNote(), decoration: const InputDecoration(hintText: 'Eslatmani yozing…', border: OutlineInputBorder(), isDense: true))),
+                const SizedBox(width: 7),
+                IconButton.filled(onPressed: _saveNote, icon: const Icon(Icons.save_outlined), style: IconButton.styleFrom(backgroundColor: C.violet)),
+              ]),
+              const SizedBox(height: 8),
+              if (_notes.isEmpty) const Text('Saqlangan eslatmalar yo‘q.', style: TextStyle(color: C.muted, fontSize: 10)),
+              for (var i = 0; i < _notes.length; i++)
+                ListTile(
+                  dense: true,
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(_notes[i], style: const TextStyle(fontSize: 10)),
+                  trailing: IconButton(onPressed: () => _deleteNote(i), icon: const Icon(Icons.delete_outline_rounded, size: 17)),
+                ),
+            ]),
           ),
           const _OfflineToolTile(
             icon: Icons.apps_rounded,
