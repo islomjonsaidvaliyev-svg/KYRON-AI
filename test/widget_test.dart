@@ -5,6 +5,19 @@ import 'package:kyron_ai/features/chat/chat_screen.dart';
 import 'package:kyron_ai/main.dart';
 
 void main() {
+  test('chat history records round-trip through JSON', () {
+    final original = ChatMessageRecord(
+      text: 'Sinov xabari',
+      role: 'user',
+      createdAt: DateTime(2027, 1, 1, 13, 0),
+    );
+    final restored = ChatMessageRecord.fromJson(original.toJson());
+
+    expect(restored.text, original.text);
+    expect(restored.role, original.role);
+    expect(restored.createdAt, original.createdAt);
+  });
+
   testWidgets('KYRON dashboard renders the core and honest cloud status', (tester) async {
     await tester.pumpWidget(const KyronApp());
     await tester.pump(const Duration(milliseconds: 700));
