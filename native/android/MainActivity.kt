@@ -1,0 +1,74 @@
+package com.kyronai.kyron_ai
+
+import android.content.Intent
+import android.media.projection.MediaProjectionManager
+import android.os.Build
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
+import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.plugin.common.MethodChannel
+
+class MainActivity : FlutterActivity() {
+    private val channelName = "kyron/live_capture"
+    private var pendingStart: MethodChannel.Result? = null
+    private var methodChannel: MethodChannel? = null
+
+    private val capturePermission = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        val callback = pendingStart
+        pendingStart = null
+        if (result.resultCode == RESULT_OK && result.data != null) {
+            val intent = Intent(this, ScreenCaptureService::class.java).apply {
+                action = ScreenCaptureService.ACTION_START
+                putExtra(ScreenCaptureService.EXTRA_RESULT_CODE, result.resultCode)
+                putExtra(ScreenCaptureService.EXTRA_DATA, result.data)
+            }
+            try {
+                ContextCompat.startForegroundService(this, intent)
+                callback?.success(true)
+            } catch (error: Exception) {
+                callback?.error("CAPTURE_START_FAILED", error.message, null)
+            }
+        } else {
+            callback?.success(false)
+        }
+    }
+
+    override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
+        super.configureFlutterEngine(flutterEngine)
+        methodChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, channelName)
+        methodChannel?.setMethodCallHandler { call, result ->
+            when (call.method) {
+                "startCapture" -> {
+                    if (ScreenCaptureService.isActive) {
+                        result.success(true)
+                    } else if (pendingStart != null) {
+                        result.error("REQUEST_PENDING", "Screen permission request is already open", null)
+                    } else {
+                        pendingStart = result
+                        val manager = getSystemService(MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
+                        capturePermission.launch(manager.createScreenCaptureIntent())
+                    }
+                }
+                "stopCapture" -> {
+                    startService(Intent(this, ScreenCaptureService::class.java).apply {
+                        action = ScreenCaptureService.ACTION_STOP
+                    })
+                    result.success(true)
+                }
+                "getStatus" -> result.success(ScreenCaptureService.isActive)
+                "getLatestFrame" -> result.success(ScreenCaptureService.latestFrame)
+                else -> result.notImplemented()
+            }
+        }
+    }
+
+    override fun onDestroy() {
+        pendingStart?.success(false)
+        pendingStart = null
+        methodChannel?.setMethodCallHandler(null)
+        super.onDestroy()
+    }
+}
