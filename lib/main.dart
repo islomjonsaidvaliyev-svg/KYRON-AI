@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
 import 'core/theme/kyron_colors.dart';
+import 'core/motion/kyron_motion.dart';
 import 'features/chat/chat_screen.dart';
 
 void main() { WidgetsFlutterBinding.ensureInitialized(); runApp(const KyronApp()); }
@@ -69,10 +70,10 @@ class _KyronShellState extends State<KyronShell> {
    key:scaffoldKey,
    drawer:wide?null:Drawer(backgroundColor:C.surface,child:SafeArea(child:SideMenu(selected:selected,onSelect:(i){go(i);Navigator.pop(context);}))),
    body:SafeArea(child:Row(children:[
-    if(wide) AnimatedContainer(duration:280.ms,width:expanded?248:76,child:SideMenu(selected:selected,compact:!expanded,onSelect:go,onToggle:()=>setState(()=>expanded=!expanded))),
+    if(wide) AnimatedContainer(duration:KyronMotion.duration(context,KyronMotion.standard),curve:KyronMotion.emphasizedCurve,width:expanded?248:76,child:SideMenu(selected:selected,compact:!expanded,onSelect:go,onToggle:()=>setState(()=>expanded=!expanded))),
     Expanded(child:Column(children:[
      TopBar(title:sections[selected].name,onMenu:()=>wide?setState(()=>expanded=!expanded):scaffoldKey.currentState?.openDrawer(),onSettings:()=>go(22)),
-     Expanded(child:AnimatedSwitcher(duration:350.ms,transitionBuilder:(child,a)=>FadeTransition(opacity:a,child:SlideTransition(position:Tween(begin:const Offset(.025,0),end:Offset.zero).animate(a),child:child)),
+     Expanded(child:AnimatedSwitcher(duration:KyronMotion.duration(context,KyronMotion.standard),transitionBuilder:(child,a){final curved=CurvedAnimation(parent:a,curve:KyronMotion.enterCurve);return FadeTransition(opacity:curved,child:SlideTransition(position:Tween(begin:const Offset(.018,0),end:Offset.zero).animate(curved),child:child));},
       child:selected==0?const HomeScreen(key:ValueKey('home')):selected==1?ChatScreen(key:const ValueKey('chat'),onConnectProvider:(){Navigator.push(context,MaterialPageRoute(builder:(_)=>const ApiStandalonePage()));}):(selected==18||selected==24)?ApiScreen(key:ValueKey(selected)):WorkspaceScreen(section:sections[selected],key:ValueKey(selected)))),
     ])),
    ])),
@@ -120,10 +121,39 @@ class SearchField extends StatelessWidget { const SearchField({super.key}); @ove
 class MenuItem extends StatelessWidget {
  const MenuItem({super.key,required this.item,required this.active,required this.compact,required this.onTap});
  final Section item;final bool active,compact;final VoidCallback onTap;
- @override Widget build(BuildContext context)=>Padding(padding:const EdgeInsets.symmetric(vertical:2),child:Tooltip(message:compact?item.name:'',child:InkWell(onTap:onTap,borderRadius:BorderRadius.circular(11),child:AnimatedContainer(duration:200.ms,padding:EdgeInsets.symmetric(horizontal:compact?14:10,vertical:10),decoration:BoxDecoration(borderRadius:BorderRadius.circular(11),gradient:active?LinearGradient(colors:[C.deep.withValues(alpha: .65),C.violet.withValues(alpha: .12)]):null,border:Border.all(color:active?C.violet.withValues(alpha: .35):Colors.transparent)),child:Row(children:[
-  Icon(item.icon,size:18,color:active?const Color(0xFFD9B3FF):C.muted),
-  if(!compact)...[const SizedBox(width:10),Expanded(child:Text(item.name,maxLines:1,overflow:TextOverflow.ellipsis,style:TextStyle(fontSize:11,fontWeight:active?FontWeight.w800:FontWeight.w500,color:active?C.white:const Color(0xFFC4BEC9)))),if(active)Container(width:5,height:5,decoration:const BoxDecoration(color:C.violet,shape:BoxShape.circle))],
- ])))));
+ @override Widget build(BuildContext context)=>Padding(
+  padding:const EdgeInsets.symmetric(vertical:2),
+  child:Tooltip(
+   message:compact?item.name:'',
+   child:MotionPressable(
+    onTap:onTap,
+    scale:.975,
+    child:AnimatedContainer(
+     duration:KyronMotion.duration(context,KyronMotion.fast),
+     curve:KyronMotion.enterCurve,
+     padding:EdgeInsets.symmetric(horizontal:compact?14:10,vertical:10),
+     decoration:BoxDecoration(
+      borderRadius:BorderRadius.circular(11),
+      gradient:active?LinearGradient(colors:[C.deep.withValues(alpha:.65),C.violet.withValues(alpha:.12)]):null,
+      border:Border.all(color:active?C.violet.withValues(alpha:.35):Colors.transparent),
+     ),
+     child:Row(children:[
+      AnimatedScale(
+       scale:active?1.08:1,
+       duration:KyronMotion.duration(context,KyronMotion.fast),
+       curve:KyronMotion.springCurve,
+       child:Icon(item.icon,size:18,color:active?const Color(0xFFD9B3FF):C.muted),
+      ),
+      if(!compact)...[
+       const SizedBox(width:10),
+       Expanded(child:Text(item.name,maxLines:1,overflow:TextOverflow.ellipsis,style:TextStyle(fontSize:11,fontWeight:active?FontWeight.w800:FontWeight.w500,color:active?C.white:const Color(0xFFC4BEC9)))),
+       if(active)Container(width:5,height:5,decoration:const BoxDecoration(color:C.violet,shape:BoxShape.circle)),
+      ],
+     ]),
+    ),
+   ),
+  ),
+ );
 }
 
 class HomeScreen extends StatelessWidget {
@@ -156,7 +186,7 @@ class _CoreHeroState extends State<CoreHero> with SingleTickerProviderStateMixin
  @override void dispose(){ctl.dispose();super.dispose();}
  @override Widget build(BuildContext context)=>Container(width:double.infinity,padding:const EdgeInsets.fromLTRB(17,18,17,16),decoration:BoxDecoration(borderRadius:BorderRadius.circular(26),gradient:const LinearGradient(begin:Alignment.topLeft,end:Alignment.bottomRight,colors:[Color(0xFF21142D),Color(0xFF100E14),Color(0xFF17121D)]),border:Border.all(color:const Color(0xFF49345A)),boxShadow:[BoxShadow(color:C.violet.withValues(alpha: .12),blurRadius:34)]),child:Column(children:[
   const Row(children:[LiveDot(),SizedBox(width:7),Text('KYRON NEURAL CORE',style:TextStyle(fontSize:8,letterSpacing:2,fontWeight:FontWeight.w800,color:Color(0xFFD5B5EF))),Spacer(),TinyTag('CLOUD MODE')]),
-  const SizedBox(height:9),SizedBox(height:148,child:AnimatedBuilder(animation:ctl,builder:(context,_)=>CustomPaint(size:Size.infinite,painter:OrbPainter(ctl.value)))),
+  const SizedBox(height:9),SizedBox(height:148,child:RepaintBoundary(child:TickerMode(enabled:!MediaQuery.of(context).disableAnimations,child:AnimatedBuilder(animation:ctl,builder:(context,_)=>CustomPaint(size:Size.infinite,painter:OrbPainter(ctl.value)))))),
   const Text('Intelligence, orchestrated.',style:TextStyle(fontSize:18,fontWeight:FontWeight.w900,letterSpacing:-.4)),
   const SizedBox(height:5),const Text('Barcha agentlar uchun yagona boshqaruv markazi.',textAlign:TextAlign.center,style:TextStyle(color:C.muted,fontSize:10)),
   const SizedBox(height:13),const TinyTag('AI PROVIDER NOT CONNECTED'),const SizedBox(height:13),
@@ -266,7 +296,24 @@ class WorkspaceScreen extends StatelessWidget{
 
 class GlassButton extends StatelessWidget{
  const GlassButton({super.key,required this.icon,required this.onTap});final IconData icon;final VoidCallback onTap;
- @override Widget build(BuildContext context)=>InkWell(onTap:onTap,borderRadius:BorderRadius.circular(12),child:ClipRRect(borderRadius:BorderRadius.circular(12),child:BackdropFilter(filter:ImageFilter.blur(sigmaX:12,sigmaY:12),child:Container(width:39,height:39,decoration:BoxDecoration(color:Colors.white.withValues(alpha: .045),borderRadius:BorderRadius.circular(12),border:Border.all(color:Colors.white.withValues(alpha: .09))),child:Icon(icon,size:19,color:const Color(0xFFD4C9DD))))));
+ @override Widget build(BuildContext context)=>MotionPressable(
+  onTap:onTap,
+  child:ClipRRect(
+   borderRadius:BorderRadius.circular(12),
+   child:BackdropFilter(
+    filter:ImageFilter.blur(sigmaX:12,sigmaY:12),
+    child:Container(
+     width:39,height:39,
+     decoration:BoxDecoration(
+      color:Colors.white.withValues(alpha:.045),
+      borderRadius:BorderRadius.circular(12),
+      border:Border.all(color:Colors.white.withValues(alpha:.09)),
+     ),
+     child:Icon(icon,size:19,color:const Color(0xFFD4C9DD)),
+    ),
+   ),
+  ),
+ );
 }
 class StatusPill extends StatelessWidget{const StatusPill({super.key});@override Widget build(BuildContext context)=>Container(padding:const EdgeInsets.symmetric(horizontal:8,vertical:7),decoration:BoxDecoration(color:C.amber.withValues(alpha: .08),borderRadius:BorderRadius.circular(20),border:Border.all(color:C.amber.withValues(alpha: .2))),child:const Row(children:[Icon(Icons.cloud_off_rounded,size:11,color:C.amber),SizedBox(width:4),Text('AI OFF',style:TextStyle(fontSize:8,color:C.amber,fontWeight:FontWeight.w800,letterSpacing:.7))]));}
 class LiveDot extends StatelessWidget{const LiveDot({super.key});@override Widget build(BuildContext context)=>Container(width:7,height:7,decoration:const BoxDecoration(color:C.amber,shape:BoxShape.circle));}
