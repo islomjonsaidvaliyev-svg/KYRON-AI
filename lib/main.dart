@@ -174,8 +174,8 @@ class HomeScreen extends StatelessWidget {
    const Row(children:[Expanded(child:MetricCard(icon:Icons.cloud_off_rounded,label:'Cloud AI',value:'Ulanmagan',hint:'API talab qilinadi',warning:true)),SizedBox(width:9),Expanded(child:MetricCard(icon:Icons.hub_outlined,label:'Agentlar',value:'14',hint:'Arxitektura xaritasi'))]),
    const SizedBox(height:9),const Row(children:[Expanded(child:MetricCard(icon:Icons.memory_rounded,label:'Xotira',value:'0 yozuv',hint:'Hali ulanmagan')),SizedBox(width:9),Expanded(child:MetricCard(icon:Icons.security_outlined,label:'Xavfsizlik',value:'Faol',hint:'Approval-first'))]),
    const SizedBox(height:21),const SectionHeading('Ish maydoni','WORKSPACE'),const SizedBox(height:10),
-   const WorkspaceBanner(icon:Icons.folder_special_outlined,title:'Loyihalar markazi',subtitle:'Loyihalar, vazifalar va fayllar bir joyda.'),
-   const SizedBox(height:9),const WorkspaceBanner(icon:Icons.shield_outlined,title:'Xavfsizlik markazi',subtitle:'Ruxsatlar, tasdiqlashlar va faoliyat jurnali.'),
+   WorkspaceBanner(icon:Icons.folder_special_outlined,title:'Loyihalar markazi',subtitle:'Loyihalar, vazifalar va fayllar bir joyda.',onTap:()=>onNavigate(9)),
+   const SizedBox(height:9),WorkspaceBanner(icon:Icons.shield_outlined,title:'Xavfsizlik markazi',subtitle:'Ruxsatlar, tasdiqlashlar va faoliyat jurnali.',onTap:()=>onNavigate(23)),
    const SizedBox(height:20),const Center(child:Text('KYRON AI  •  FOUNDATION BUILD',style:TextStyle(color:Color(0xFF5F5A65),fontSize:8,letterSpacing:1.5))),
   ]));
  }
@@ -340,7 +340,28 @@ class QuickCard extends StatelessWidget{
  ).animate().fadeIn(duration:KyronMotion.entrance).slideY(begin:.035,end:0,curve:KyronMotion.enterCurve);
 }
 class MetricCard extends StatelessWidget{const MetricCard({super.key,required this.icon,required this.label,required this.value,required this.hint,this.warning=false});final IconData icon;final String label,value,hint;final bool warning;@override Widget build(BuildContext context)=>Container(padding:const EdgeInsets.all(12),decoration:BoxDecoration(color:C.surface,borderRadius:BorderRadius.circular(16),border:Border.all(color:C.border)),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Icon(icon,size:17,color:warning?C.amber:const Color(0xFFBD83F5)),const SizedBox(height:9),Text(label,style:const TextStyle(color:C.muted,fontSize:9)),const SizedBox(height:3),Text(value,style:TextStyle(fontSize:13,fontWeight:FontWeight.w800,color:warning?C.amber:C.white)),const SizedBox(height:3),Text(hint,style:const TextStyle(color:C.muted,fontSize:8))]));}
-class WorkspaceBanner extends StatelessWidget{const WorkspaceBanner({super.key,required this.icon,required this.title,required this.subtitle});final IconData icon;final String title,subtitle;@override Widget build(BuildContext context)=>Container(padding:const EdgeInsets.all(13),decoration:BoxDecoration(color:C.surface,borderRadius:BorderRadius.circular(15),border:Border.all(color:C.border)),child:Row(children:[Container(width:39,height:39,decoration:BoxDecoration(color:C.deep.withValues(alpha: .3),borderRadius:BorderRadius.circular(11)),child:Icon(icon,color:const Color(0xFFD4AEFF))),const SizedBox(width:11),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(title,style:const TextStyle(fontWeight:FontWeight.w800,fontSize:11)),const SizedBox(height:3),Text(subtitle,style:const TextStyle(color:C.muted,fontSize:9))])),const Icon(Icons.arrow_forward_ios_rounded,size:12,color:C.muted)]));}
+class WorkspaceBanner extends StatelessWidget{
+ const WorkspaceBanner({super.key,required this.icon,required this.title,required this.subtitle,required this.onTap});
+ final IconData icon;final String title,subtitle;final VoidCallback onTap;
+ @override Widget build(BuildContext context)=>MotionPressable(
+  onTap:onTap,
+  scale:.985,
+  child:Container(
+   padding:const EdgeInsets.all(13),
+   decoration:BoxDecoration(color:C.surface,borderRadius:BorderRadius.circular(15),border:Border.all(color:C.border)),
+   child:Row(children:[
+    Container(width:39,height:39,decoration:BoxDecoration(color:C.deep.withValues(alpha:.3),borderRadius:BorderRadius.circular(11)),child:Icon(icon,color:const Color(0xFFD4AEFF))),
+    const SizedBox(width:11),
+    Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+     Text(title,style:const TextStyle(fontWeight:FontWeight.w800,fontSize:11)),
+     const SizedBox(height:3),
+     Text(subtitle,style:const TextStyle(color:C.muted,fontSize:9)),
+    ])),
+    const Icon(Icons.arrow_forward_ios_rounded,size:12,color:C.muted),
+   ]),
+  ),
+ ); 
+}
 class NoticeCard extends StatelessWidget{const NoticeCard({super.key,required this.text});final String text;@override Widget build(BuildContext context)=>Container(width:double.infinity,padding:const EdgeInsets.all(12),decoration:BoxDecoration(color:C.amber.withValues(alpha: .07),borderRadius:BorderRadius.circular(13),border:Border.all(color:C.amber.withValues(alpha: .2))),child:Row(crossAxisAlignment:CrossAxisAlignment.start,children:[const Icon(Icons.info_outline_rounded,size:16,color:C.amber),const SizedBox(width:8),Expanded(child:Text(text,style:const TextStyle(color:Color(0xFFD4C5AF),fontSize:9,height:1.5)))]));}
 class FeatureRow extends StatelessWidget{const FeatureRow({super.key,required this.icon,required this.title,required this.desc});final IconData icon;final String title,desc;@override Widget build(BuildContext context)=>Container(margin:const EdgeInsets.only(bottom:8),padding:const EdgeInsets.all(12),decoration:BoxDecoration(color:C.surface,borderRadius:BorderRadius.circular(13),border:Border.all(color:C.border)),child:Row(children:[Icon(icon,color:const Color(0xFFC08AF3),size:18),const SizedBox(width:10),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(title,style:const TextStyle(fontSize:11,fontWeight:FontWeight.w700)),const SizedBox(height:3),Text(desc,style:const TextStyle(color:C.muted,fontSize:9))]))]));}
 void toast(BuildContext context,String message)=>ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(message)));
