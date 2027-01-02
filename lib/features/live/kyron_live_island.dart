@@ -113,7 +113,8 @@ class _KyronLiveIslandState extends State<KyronLiveIsland>
       color: Colors.transparent,
       child: Column(
         mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.end,
+        verticalDirection: VerticalDirection.up,
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           AnimatedSize(
             duration: reduceMotion
