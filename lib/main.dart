@@ -93,13 +93,14 @@ class _KyronShellState extends State<KyronShell> with WidgetsBindingObserver {
     ])),
    ])),
     Positioned(
-     right:12,
-     bottom:12,
-     child:KyronLiveIsland(
+     top:2,
+     left:0,
+     right:0,
+     child:Center(child:KyronLiveIsland(
       onOpenVoice:()=>go(2),
       onOpenChat:()=>go(1),
       onOpenMonitor:()=>go(29),
-     ),
+     )),
     ),
    ]),
    bottomNavigationBar:wide?null:NavigationBar(height:67,backgroundColor:C.surface,indicatorColor:C.deep.withValues(alpha: .6),
