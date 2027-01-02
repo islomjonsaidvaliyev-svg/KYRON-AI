@@ -31,6 +31,7 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
           import shutil
+          import re
 
           root = Path("android/app/src/main")
           kotlin_dir = root / "kotlin/com/kyronai/kyron_ai"
@@ -50,11 +51,15 @@ jobs:
 
           manifest = root / "AndroidManifest.xml"
           content = manifest.read_text()
-          content = content.replace(
-              '<application',
-              '<application android:label="KYRON AI" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher"',
-              1
-          )
+          # Replace existing launcher attributes to avoid duplicate XML attributes.
+          def configure_application(match):
+              attrs = re.sub(r'\s+android:(?:label|icon|roundIcon)="[^"]*"', "", match.group(2))
+              return (match.group(1) + attrs +
+                      ' android:label="KYRON AI" android:icon="@mipmap/ic_launcher"'
+                      ' android:roundIcon="@mipmap/ic_launcher"' + match.group(3))
+          content, count = re.subn(r'(<application\b)([^>]*)(>)', configure_application, content, count=1)
+          if count != 1:
+              raise SystemExit("Could not safely configure Android application tag")
           permissions = [
               '    <uses-permission android:name="android.permission.INTERNET" />',
               '    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />',
